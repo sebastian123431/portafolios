@@ -977,6 +977,24 @@ def index(request):
     extra["cvnode"]["actions"][0]["href"] = static("portafoliosapp/docs/cv-profesional-2026.html")
     contact["children"].extend([extra["wnode"], extra["cvnode"]])
 
+    # Completar el contexto de las credenciales sin alterar las evidencias.
+    credential_details = json.loads(r'''{"Ingeniería en Informática":["Formación profesional en desarrollo de software, datos, redes e infraestructura.","Base para analizar necesidades y diseñar e integrar soluciones informáticas."],"Desarrollador Full Stack":["Formación en desarrollo web integral: interfaz, lógica de negocio y persistencia.","Complementa mi experiencia conectando aplicaciones con APIs y bases de datos."],"Soporte Computacional":["Formación en diagnóstico y mantenimiento de equipos y software, y asistencia técnica a usuarios.","Refuerza mi capacidad de resolver incidentes y apoyar la continuidad operativa."],"Arquitectura Cloud":["Formación en fundamentos de arquitectura en la nube, despliegue, disponibilidad y escalabilidad.","Permite evaluar alternativas de infraestructura y diseño de sistemas resilientes."],"Diseño y Gestión de Base de Datos":["Formación en diseño y gestión de bases de datos, modelado y organización de información, con foco en su consistencia.","Complementa mi experiencia con SQL Server, modelado relacional, consultas, reportes y auditoría de registros operacionales."],"Diseño Ágil de Sistemas":["Formación en diseño de soluciones informáticas y fundamentos de desarrollo ágil, planificación iterativa y adaptación a requerimientos.","Aporta criterio para levantar necesidades, validar funcionalidades, responder a cambios y mejorar sistemas de forma incremental."],"Innovación y Emprendimiento":["Formación en identificación de oportunidades, desarrollo de ideas y propuestas de valor para iniciativas de innovación y emprendimiento.","Me permite relacionar necesidades de usuarios y objetivos de negocio con soluciones tecnológicas, evaluar alternativas e impulsar iniciativas propias."],"CCNAv7: Introduction to Networks":["Finalización del curso Introduction to Networks: fundamentos de redes y conectividad. No equivale a la certificación profesional CCNA completa.","Aporta una base para diagnosticar problemas de conectividad entre aplicaciones, usuarios y servidores."],"Google AI Essentials":["Finalización de un programa de cinco cursos sobre fundamentos y uso responsable de herramientas de inteligencia artificial.","Apoya el análisis, documentación y automatización de tareas; no implica especialización en entrenamiento de modelos."]}''')
+    education = by_id["education"]
+    education["content"] = "Ingeniería en Informática · Titulado en 2025. Seis certificados INACAP (954 horas) y formación complementaria en redes e IA."
+    for credential in education["children"]:
+        details = credential_details.get(credential["label"])
+        if not details:
+            continue
+        sections = credential.setdefault("sections", [])
+        headings = {section["heading"] for section in sections}
+        if "Qué acredita" not in headings:
+            sections.insert(0, {"heading": "Qué acredita", "icon": "bi-patch-check", "items": [details[0]]})
+        if "Valor profesional" not in headings:
+            sections.append({"heading": "Valor profesional", "icon": "bi-lightbulb", "items": [details[1]]})
+        if credential["label"] in ("Diseño y Gestión de Base de Datos", "Diseño Ágil de Sistemas", "Innovación y Emprendimiento", "CCNAv7: Introduction to Networks"):
+            credential["text"] = details[0]
+    by_id["projects"]["content"] = "Explora mis siete experiencias y proyectos: sistemas empresariales, auditoría, infraestructura y prototipos personales."
+
     context["bubbles_json"] = json.dumps(bubbles, ensure_ascii=False)
     response = TemplateResponse(request, "templatesapp/index.html", context)
     response.render()

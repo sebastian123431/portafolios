@@ -34,34 +34,34 @@
           <span>{{ tech_stack }}</span>
         </span>
       </a>
-      <div class="topbar-actions">
-        <a class="contact-link" href="{% url 'bibliografia' %}"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Perfil</span></a>
-        <a class="contact-link" href="{{ contact.github }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i><span>GitHub</span></a>
-        <a class="contact-link contact-link-primary" href="{{ contact.linkedin }}" target="_blank" rel="noopener"><i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn</span></a>
-        <a class="contact-link" href="https://wa.me/56953804158" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
-      </div>
+      <nav class="topbar-actions" aria-label="Enlaces profesionales">
+        <a class="contact-link" href="{% url 'bibliografia' %}" aria-label="Perfil profesional"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Perfil</span></a>
+        <a class="contact-link" href="{{ contact.github }}" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i><span>GitHub</span></a>
+        <a class="contact-link contact-link-primary" href="{{ contact.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn</span></a>
+        <a class="contact-link" href="https://wa.me/56953804158" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+      </nav>
     </header>
 
     <div id="portfolio-start" class="scene-shell">
       <main class="portfolio-intro" aria-labelledby="portfolio-title">
         <div class="availability"><span aria-hidden="true"></span> Disponible para nuevos desafíos</div>
         <p class="intro-role">{{ role }}</p>
-        <h1 id="portfolio-title">Comprender el problema es tan importante como desarrollar la solución.</h1>
+        <h1 id="portfolio-title" aria-label="Comprender el problema es tan importante como desarrollar la solución.">Comprender el problema es tan importante como <span class="intro-emphasis">desarrollar la solución.</span></h1>
         <p class="intro-summary">{{ summary }}</p>
 
         <div class="intro-actions">
-          <button class="primary-action" type="button" data-portfolio-target="projects" data-portfolio-child="ControlBins">
-            <span>Abrir caso ControlBins</span>
+          <button class="primary-action" type="button" data-portfolio-target="projects">
+            <span>Explorar proyectos</span>
             <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
           </button>
           <a class="secondary-action" href="{% url 'bibliografia' %}">Conocer mi perfil</a>
-          <a class="secondary-action" href="{% static 'portafoliosapp/docs/cv-profesional-2026.html' %}" target="_blank" rel="noopener noreferrer">Ver CV</a>
+          <a class="secondary-action" href="{% static 'portafoliosapp/docs/cv-profesional-2026.html' %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-person" aria-hidden="true"></i> Ver CV</a>
         </div>
 
         <div class="project-proof" aria-label="Resultados destacados">
-          <div><strong>100%</strong><span>Trazabilidad digitalizada</span></div>
-          <div><strong>Offline-first</strong><span>Continuidad en terreno</span></div>
-          <div><strong>Producción</strong><span>Sistema validado y operativo</span></div>
+          <div><strong>7</strong><span>Proyectos y experiencias</span></div>
+          <div><strong>954 h</strong><span>Certificados INACAP</span></div>
+          <div><strong>I+D</strong><span>Prototipos personales</span></div>
         </div>
 
         <p class="intro-location"><i class="bi bi-geo-alt" aria-hidden="true"></i> Vicuña · Coquimbo · Chile</p>

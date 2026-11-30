@@ -926,6 +926,7 @@
         <span class="label" title="${escapeHTML(data.label)}">${nodeLabelHTML(data, variant)}</span>
         ${(data.text || data.content) ? `<span class="micro">${escapeHTML(data.text || data.content)}</span>` : ""}
         ${(data.level || data.badge) ? `<span class="level-tag">${escapeHTML(data.level || data.badge)}</span>` : ""}
+        ${variant === "primary" && Array.isArray(data.children) ? `<span class="home-node-count" aria-hidden="true">${data.children.length} ${data.children.length === 1 ? "elemento" : "elementos"} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>` : ""}
         <span class="node-meta">${escapeHTML(data.kind === "skill" ? `TECH // ${data.icon || "NODE"}` : data.kind === "certificate" ? `CERT // ${data.icon || "NODE"}` : (data.id || data.kind || "node")).toUpperCase()}</span>
       </div>
     `;

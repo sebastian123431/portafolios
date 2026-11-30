@@ -35,7 +35,7 @@ class PortfolioViewTests(TestCase):
         self.assertContains(response, profile["tagline"])
         self.assertContains(response, "Python · Django · C# · Kotlin · SQL Server")
         self.assertNotContains(response, 'class="quick-actions"')
-        self.assertNotContains(response, "Ver proyectos")
+        self.assertContains(response, "Explorar proyectos")
         self.assertNotContains(response, 'data-node-target="github"')
 
     def test_controlbins_is_featured_as_main_case(self):
@@ -204,6 +204,7 @@ class PortfolioViewTests(TestCase):
             self.assertIn("/static/portafoliosapp/images/certificates/", evidence_url)
             self.assertTrue((settings.BASE_DIR / evidence_url.lstrip("/")).is_file(), msg=evidence_url)
             self.assertTrue(credential.get("text"))
+            self.assertLessEqual({"Qué acredita", "Valor profesional"}, {section["heading"] for section in credential["sections"]})
 
     def test_route_requests_location_only_from_education_action(self):
         response = self.client.get("/")
