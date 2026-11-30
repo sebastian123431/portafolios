@@ -1,6 +1,6 @@
 import { samplePortrait } from "./imageSampler.js?v=2";
 import { generateGraph } from "./graphGenerator.js?v=2";
-import { GraphRenderer } from "./graphRenderer.js?v=2";
+import { GraphRenderer } from "./graphRenderer.js?v=3";
 
 const RECONSTRUCTION_MS = 5200;
 
@@ -22,7 +22,7 @@ function normalizeProgress(progress) {
 function performanceProfile() {
   const memory = navigator.deviceMemory || 8;
   const cores = navigator.hardwareConcurrency || 8;
-  const mobile = window.matchMedia("(max-width: 760px)").matches;
+  const mobile = window.matchMedia("(max-width: 900px), (any-pointer: coarse)").matches;
   const reducedData = Boolean(navigator.connection?.saveData);
   const constrained = memory <= 4 || cores <= 4 || reducedData;
 
@@ -30,6 +30,7 @@ function performanceProfile() {
     sampleWidth: mobile ? 200 : 300,
     maxNodes: mobile ? (constrained ? 190 : 280) : constrained ? 320 : 520,
     fps: mobile || constrained ? 18 : 24,
+    maxPixelRatio: mobile || constrained ? 1 : 1.5,
   };
 }
 
@@ -102,7 +103,7 @@ async function boot(root) {
     const delta = lastFrameTime === null ? 0 : time - lastFrameTime;
     if (needsResize || lastFrameTime === null || delta >= frameInterval) {
       if (needsResize) {
-        renderer.resize();
+        renderer.resize(profile.maxPixelRatio);
         needsResize = false;
       }
       if (!motion.matches) elapsed += delta;

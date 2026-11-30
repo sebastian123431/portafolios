@@ -278,8 +278,12 @@ class PortfolioViewTests(TestCase):
         self.assertIn("height: calc(max(var(--viewport-height, 100svh), 22rem) - 4.7rem) !important", styles)
         self.assertIn("body.home-level .intro-summary", styles)
         self.assertIn("grid-template-columns: 1.65rem minmax(0, 1fr)", styles)
-        self.assertIn("-webkit-line-clamp: 3", styles[styles.rfind("body.home-level .bubble.primary .micro"):])
-        self.assertIn("visibility: visible", styles[styles.rfind("body.home-level .bubble.primary .label"):])
+        self.assertRegex(
+            styles, r"body\.home-level \.bubble\.primary \.micro\s*\{\s*grid-column: 2;[^}]*-webkit-line-clamp: 3;"
+        )
+        self.assertRegex(
+            styles, r"body\.home-level \.bubble\.primary \.label\s*\{\s*grid-column: 2;[^}]*visibility: visible;"
+        )
         self.assertIn("top: 4.05rem", styles)
         self.assertIn("padding: clamp(0.6rem, 1.5vh, 0.9rem) 0.72rem", styles)
         self.assertIn("/static/portafoliosapp/css/style.css?v=", response.context["site_css_src"])
@@ -445,11 +449,13 @@ class PortfolioViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("portrait_src", response.context)
         self.assertIn("/static/portafoliosapp/images/portrait/yo.png?v=", response.context["portrait_src"])
+        self.assertIn("/static/portafoliosapp/images/portrait/yo.webp?v=", response.context["portrait_webp_src"])
         self.assertIn("/static/portafoliosapp/DigitalPortrait/DigitalPortrait.css?v=", response.context["bio_css_src"])
         self.assertIn("/static/portafoliosapp/DigitalPortrait/DigitalPortrait.js?v=", response.context["bio_js_src"])
         static_page = Path(__file__).resolve().parents[1] / "bibliografia" / "index.html"
         for html in (response.content.decode(response.charset), static_page.read_text(encoding="utf-8")):
             self.assertIn('<script type="module"', html)
+            self.assertIn('type="image/webp"', html)
             self.assertNotIn("opencv.js", html)
             self.assertNotIn("anime.min.js", html)
         self.assertContains(response, "data-protected-portrait")

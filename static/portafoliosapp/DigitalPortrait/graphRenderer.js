@@ -20,9 +20,9 @@ export class GraphRenderer {
     this.graph = graph || { nodes: [], connections: [] };
   }
 
-  resize() {
+  resize(maxPixelRatio) {
     const rect = this.stage.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ratio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
     this.width = Math.max(1, Math.round(rect.width));
     this.height = Math.max(1, Math.round(rect.height));
     this.canvas.width = Math.round(this.width * ratio);

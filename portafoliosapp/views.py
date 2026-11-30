@@ -1026,6 +1026,7 @@ def bibliografia(request):
         "github_url": "https://github.com/sebastian123431",
         "linkedin_url": "https://linkedin.com/in/sebastian-espindola-46a521334",
         "portrait_src": versioned_static("portafoliosapp/images/portrait/yo.png"),
+        "portrait_webp_src": versioned_static("portafoliosapp/images/portrait/yo.webp"),
         "bio_css_src": versioned_static("portafoliosapp/DigitalPortrait/DigitalPortrait.css"),
         "bio_js_src": versioned_static("portafoliosapp/DigitalPortrait/DigitalPortrait.js"),
     }

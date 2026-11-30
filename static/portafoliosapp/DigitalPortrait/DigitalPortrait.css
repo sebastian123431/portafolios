@@ -149,7 +149,7 @@ img {
   position: relative;
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 0.83;
+  aspect-ratio: 1218 / 1292;
   justify-self: center;
   display: grid;
   place-items: center;
@@ -1305,11 +1305,13 @@ h1 {
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px), (any-pointer: coarse) {
   .orbit-ring {
     animation: none;
   }
+}
 
+@media (max-width: 760px) {
   .portrait-stage::after {
     display: none;
   }

@@ -37,7 +37,8 @@
     touchDistance: 0,
   };
   const deviceMemory = navigator.deviceMemory || 8;
-  const performanceLite = prefersReduced || window.innerWidth < 900 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || deviceMemory <= 4;
+  const mobile = window.matchMedia("(max-width: 900px), (any-pointer: coarse)").matches;
+  const performanceLite = prefersReduced || mobile || navigator.hardwareConcurrency <= 4 || deviceMemory <= 4;
   const enableLayoutLogs = false;
   const bubbles = Array.isArray(window.BUBBLES) ? window.BUBBLES : [];
   const animeDriver = window.anime || Object.assign(
