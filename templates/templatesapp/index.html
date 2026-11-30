@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{ role }}. {{ title }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sebastián Espíndola | Ingeniero en Informática">
+  <meta property="og:description" content="Diseño y desarrollo soluciones para operaciones reales, conectando software, datos e infraestructura. Mi experiencia abarca sistemas empresariales, automatización, integración y análisis de información; en proyectos personales exploro nuevas tecnologías.">
+  <meta property="og:url" content="https://sebastian123431.github.io/portafolios/">
   <title>Portafolio - {{ name }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
   <link rel="alternate icon" type="image/png" href="{% static 'portafoliosapp/images/favicon.png' %}">
@@ -33,7 +37,8 @@
       <div class="topbar-actions">
         <a class="contact-link" href="{% url 'bibliografia' %}"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Perfil</span></a>
         <a class="contact-link" href="{{ contact.github }}" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i><span>GitHub</span></a>
-        <a class="contact-link contact-link-primary" href="{{ contact.linkedin }}" target="_blank" rel="noopener"><i class="bi bi-linkedin" aria-hidden="true"></i><span>Contacto</span></a>
+        <a class="contact-link contact-link-primary" href="{{ contact.linkedin }}" target="_blank" rel="noopener"><i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn</span></a>
+        <a class="contact-link" href="https://wa.me/56953804158" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
       </div>
     </header>
 
@@ -41,7 +46,7 @@
       <main class="portfolio-intro" aria-labelledby="portfolio-title">
         <div class="availability"><span aria-hidden="true"></span> Disponible para nuevos desafíos</div>
         <p class="intro-role">{{ role }}</p>
-        <h1 id="portfolio-title">Backend confiable para operaciones reales.</h1>
+        <h1 id="portfolio-title">Comprender el problema es tan importante como desarrollar la solución.</h1>
         <p class="intro-summary">{{ summary }}</p>
 
         <div class="intro-actions">
@@ -50,6 +55,7 @@
             <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
           </button>
           <a class="secondary-action" href="{% url 'bibliografia' %}">Conocer mi perfil</a>
+          <a class="secondary-action" href="{% static 'portafoliosapp/docs/cv-profesional-2026.html' %}" target="_blank" rel="noopener noreferrer">Ver CV</a>
         </div>
 
         <div class="project-proof" aria-label="Resultados destacados">
@@ -59,15 +65,16 @@
         </div>
 
         <p class="intro-location"><i class="bi bi-geo-alt" aria-hidden="true"></i> Vicuña · Coquimbo · Chile</p>
+        <p class="intro-location"><i class="bi bi-laptop" aria-hidden="true"></i> Remoto · Híbrido flexible · Presencialidad puntual coordinada</p>
       </main>
 
       <div class="status-panel status-left" aria-hidden="true">
-        <span>BACKEND · MOBILE · AUTOMATION</span>
-        <strong>Python / Django / Kotlin / SQL Server</strong>
+        <span>DESARROLLO · DATOS · INTEGRACIÓN</span>
+        <strong>Python / C# / Kotlin / SQL Server</strong>
       </div>
       <div class="status-panel status-right" aria-hidden="true">
         <span>SISTEMAS REALES EN PRODUCCIÓN</span>
-        <strong>APIs REST / Offline-first / Trazabilidad</strong>
+        <strong>REST / WebSockets / Offline-first</strong>
       </div>
       <div class="scene-caption" aria-hidden="true">
         <span>EXPERIENCIA INTERACTIVA</span>

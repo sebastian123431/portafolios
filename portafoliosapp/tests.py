@@ -30,10 +30,10 @@ class PortfolioViewTests(TestCase):
         bubbles = json.loads(response.context["bubbles_json"])
         profile = next(node for node in bubbles if node["id"] == "profile")
 
-        self.assertContains(response, "Desarrollador Backend Python/Django y Full Stack")
-        self.assertContains(response, "Sistemas web, APIs REST y aplicaciones Android offline-first.")
+        self.assertContains(response, "Ingeniero en Informática | Desarrollo e integración de sistemas")
+        self.assertContains(response, "Desarrollo de software, análisis de datos, automatización e infraestructura.")
         self.assertContains(response, profile["tagline"])
-        self.assertContains(response, "Python · Django · Kotlin · SQL Server")
+        self.assertContains(response, "Python · Django · C# · Kotlin · SQL Server")
         self.assertNotContains(response, 'class="quick-actions"')
         self.assertNotContains(response, "Ver proyectos")
         self.assertNotContains(response, 'data-node-target="github"')
@@ -169,7 +169,7 @@ class PortfolioViewTests(TestCase):
 
         self.assertEqual(
             [item["label"] for item in tech["children"]],
-            ["Backend", "Mobile", "Datos", "Herramientas", "Infraestructura"],
+            ["Backend", "Mobile", "Datos", "Herramientas", "Infraestructura", "Escritorio", "Integración", "Análisis y QA", "Investigación"],
         )
         self.assertEqual([section["heading"] for section in job["sections"]], ["Desarrollo de software", "Soporte e infraestructura"])
         for skill in tech["children"]:
@@ -364,7 +364,7 @@ class PortfolioViewTests(TestCase):
         self.assertIn("refreshColors", graph_renderer)
         self.assertIn("faceSurface", graph_renderer)
 
-    def test_github_is_visible_and_cv_action_is_removed(self):
+    def test_github_whatsapp_and_cv_are_visible(self):
         response = self.client.get("/")
         bubbles = json.loads(response.context["bubbles_json"])
         contact = next(node for node in bubbles if node["id"] == "contact")
@@ -372,8 +372,21 @@ class PortfolioViewTests(TestCase):
 
         self.assertContains(response, "https://github.com/sebastian123431")
         self.assertIn("GitHub", labels)
-        self.assertNotIn("Descargar CV", labels)
-        self.assertNotContains(response, "Descargar CV")
+        self.assertIn("Currículum", labels)
+        self.assertIn("WhatsApp", labels)
+        whatsapp = next(child for child in contact["children"] if child["label"] == "WhatsApp")
+        self.assertEqual(whatsapp["actions"][0]["href"], "https://wa.me/56953804158")
+        self.assertContains(response, "Ver CV")
+        self.assertTrue((settings.BASE_DIR / "static/portafoliosapp/docs/cv-profesional-2026.html").is_file())
+
+    def test_recent_projects_are_present_with_honest_status(self):
+        response = self.client.get("/")
+        bubbles = json.loads(response.context["bubbles_json"])
+        projects = next(node for node in bubbles if node["id"] == "projects")
+        ids = {child.get("id") for child in projects["children"]}
+        self.assertLessEqual({"modernizacion-industrial", "auditoria-datos", "continuidad-operativa", "villa-del-chef", "motor-personajes"}, ids)
+        self.assertNotIn("clientflow", ids)
+        self.assertContains(response, "Comprender el problema es tan importante como desarrollar la solución.")
 
     def test_profile_panel_links_to_bibliography(self):
         response = self.client.get("/")
@@ -382,7 +395,7 @@ class PortfolioViewTests(TestCase):
 
         self.assertIn("actions", profile)
         self.assertEqual(profile["actions"][0]["href"], "/bibliografia/")
-        self.assertIn("bibliograf", profile["actions"][0]["label"].lower())
+        self.assertIn("perfil", profile["actions"][0]["label"].lower())
 
     def test_home_uses_organized_center_profile(self):
         response = self.client.get("/")
