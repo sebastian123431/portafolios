@@ -846,8 +846,12 @@
         x: nodeRect.left + nodeRect.width / 2 - rect.left,
         y: nodeRect.top + nodeRect.height / 2 - rect.top,
       };
-      const bend = Math.abs(end.x - start.x) > 160 ? (start.x + end.x) / 2 : start.x;
-      const path = `M ${start.x} ${start.y} L ${bend} ${start.y} L ${bend} ${end.y} L ${end.x} ${end.y}`;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const horizontal = Math.abs(dx) >= Math.abs(dy);
+      const c1 = horizontal ? { x: start.x + dx * 0.48, y: start.y } : { x: start.x, y: start.y + dy * 0.48 };
+      const c2 = horizontal ? { x: end.x - dx * 0.48, y: end.y } : { x: end.x, y: end.y - dy * 0.48 };
+      const path = `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`;
       if (performanceLite) {
         return `
           <path class="connector" d="${path}" pathLength="800" />
@@ -875,7 +879,7 @@
     if (performanceLite) return;
     animeDriver({
       targets: lines,
-      strokeDashoffset: [0, -800],
+      strokeDashoffset: [0, -80],
       delay: animeDriver.stagger(160, { start: 700 }),
       duration: 2200,
       loop: true,
@@ -942,6 +946,8 @@
     element.type = "button";
     element.className = `bubble ${variant}`;
     element.dataset.id = data.id || data.label;
+    element.dataset.nodeLabel = data.label || data.name || "";
+    element.dataset.nodeCategory = variant.includes("child") ? activeId : (data.id || "profile");
     element.setAttribute("aria-label", data.label || data.name || "Nodo");
     element.style.setProperty("--bubble-color", data.color || centerData.color || "#35f2a7");
     element.style.setProperty("--bubble-size", resolvedSize);
@@ -1760,6 +1766,10 @@
   }
 
   function showPanel(data) {
+    panel.dataset.nodeCategory = currentLevel === "children" ? activeId : (data.id || "profile");
+    scene.querySelectorAll(".bubble").forEach((node) => {
+      node.classList.toggle("node-selected", node.dataset.nodeLabel === (data.label || data.name));
+    });
     const items = data.children || [];
     const itemHTML = items
       .map(
@@ -2675,6 +2685,8 @@
   }
 
   function hidePanel() {
+    scene.querySelectorAll(".bubble.node-selected").forEach((node) => node.classList.remove("node-selected"));
+    delete panel.dataset.nodeCategory;
     panel.style.display = "none";
     document.body.classList.remove("panel-open");
     document.body.classList.remove("panel-collapsed");

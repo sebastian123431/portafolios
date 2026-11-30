@@ -5620,3 +5620,89 @@ body.home-level .home-node-count i { color: var(--brand-scarlet-light); }
 @media (max-width:1024px) and (orientation:landscape) and (max-height:560px) {
   body.home-level .home-node-count { display: none; }
 }
+
+/* Unified node design: preserve existing graph dimensions and layout. */
+.bubble[data-node-category], .detail-panel[data-node-category] { --node-accent: #e4b0b7; }
+[data-node-category="profile"] { --node-accent: #ff8190 !important; }
+[data-node-category="projects"] { --node-accent: #f0a0a9 !important; }
+[data-node-category="tech"] { --node-accent: #a6d2e6 !important; }
+[data-node-category="experience"] { --node-accent: #e4bb91 !important; }
+[data-node-category="education"] { --node-accent: #d0c2ef !important; }
+[data-node-category="contact"] { --node-accent: #96d5b7 !important; }
+[data-node-category="languages"] { --node-accent: #c9d4e4 !important; }
+body.home-level .bubble[data-node-category] {
+  --bubble-color: var(--node-accent) !important;
+  background: linear-gradient(145deg,#24272c,#15171b 74%);
+  border-color: rgba(211,218,229,.2);
+}
+body.home-level .bubble.center[data-node-category] {
+  background: radial-gradient(ellipse at 10% 0%,rgba(215,38,56,.23),transparent 67%),#17191d;
+  border-color: rgba(255,129,144,.42);
+}
+body.home-level .bubble.primary .icon {
+  background: color-mix(in srgb,var(--node-accent),#202227 88%);
+  color: var(--node-accent);
+  border-color: color-mix(in srgb,var(--node-accent),transparent 55%);
+}
+body.home-level .bubble.primary img.icon { background:#fff; object-fit:contain; padding:.16rem; }
+body:not(.home-level) .bubble[data-node-category] {
+  --bubble-color: var(--node-accent) !important;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb,var(--node-accent),transparent 40%);
+  background:
+    radial-gradient(ellipse at 30% 16%,color-mix(in srgb,var(--node-accent),transparent 85%),transparent 60%),
+    linear-gradient(145deg,#272a30,#111317 77%);
+  box-shadow: 0 9px 20px #0007,inset 0 1px 0 #ffffff13;
+  backdrop-filter: none;
+  transition: border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease;
+}
+body:not(.home-level) .bubble[data-node-category]::before {
+  inset:4px; border:1px solid color-mix(in srgb,var(--node-accent),transparent 83%); opacity:.9; pointer-events:none;
+}
+body:not(.home-level) .bubble[data-node-category]::after {
+  inset:0; background:linear-gradient(150deg,#ffffff12,transparent 46%); opacity:.8; pointer-events:none;
+}
+body:not(.home-level) .bubble.module-parent[data-node-category] {
+  border-width:2px;
+  background:radial-gradient(ellipse at 40% 5%,color-mix(in srgb,var(--node-accent),transparent 77%),transparent 68%),#1c2026;
+  box-shadow:0 0 0 4px #15171b,0 0 0 5px color-mix(in srgb,var(--node-accent),transparent 64%),0 12px 24px #0008;
+}
+body:not(.home-level) .bubble[data-node-category]:hover,
+body:not(.home-level) .bubble[data-node-category]:focus-visible,
+body:not(.home-level) .bubble.node-selected[data-node-category] {
+  border-color:var(--node-accent);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--node-accent),transparent 68%),0 0 22px color-mix(in srgb,var(--node-accent),transparent 76%),0 9px 20px #0009;
+}
+.bubble[data-node-category]:focus-visible { outline:2px solid #f2f5fa; outline-offset:3px; }
+body:not(.home-level) .bubble .icon {
+  border:1px solid color-mix(in srgb,var(--node-accent),transparent 55%);
+  border-radius:30%; background:color-mix(in srgb,var(--node-accent),#20232a 86%);
+  color:var(--node-accent); box-shadow:none;
+}
+body:not(.home-level) .bubble img.icon { background:#fff; border-color:#fff; padding:.2rem; }
+body:not(.home-level) .bubble .label { color:#f5f6f8; font-weight:750; letter-spacing:.005em; line-height:1.12 !important; text-shadow:none; }
+body:not(.home-level) .bubble .level-tag {
+  background:#17191e; border-color:color-mix(in srgb,var(--node-accent),transparent 62%);
+  color:#e9ecf1; font-weight:650; letter-spacing:.02em; text-transform:none; text-align:center; white-space:normal;
+}
+body:not(.home-level) .bubble .micro { color:#ced3dc; }
+body:not(.home-level) .module-parent .node-meta { display:none; }
+body:not(.home-level) .module-frame { border-color:#b2bec529; background:radial-gradient(ellipse,#aab5c00a,transparent 72%); }
+body:not(.home-level) .module-frame::before,body:not(.home-level) .module-frame::after { border-color:#c2cad31c; }
+body:not(.home-level) .connector { stroke:#c9d3df72; stroke-width:1.2; stroke-dasharray:5 8; }
+body:not(.home-level) .connector-glow { stroke:#b8c5d314; stroke-width:3; }
+body:not(.home-level) .connector-node,body:not(.home-level) .connector-pulse { fill:#d4dce6; filter:none; }
+.detail-panel[data-node-category] {
+  background:linear-gradient(160deg,#1d2025,#14161a 65%); border-color:#cbd2dc32;
+  border-left-color:var(--node-accent); border-radius:.85rem;
+}
+.detail-panel[data-node-category] .detail-eyebrow,.detail-panel[data-node-category] .detail-section-heading i { color:var(--node-accent); }
+.detail-panel[data-node-category] .detail-title { color:#f5f6f8; line-height:1.12; }
+.detail-panel[data-node-category] .detail-copy,.detail-panel[data-node-category] .detail-item span { color:#d0d5df; }
+.detail-panel[data-node-category] .detail-section { border-top-color:#cbd2dc24; }
+.detail-panel[data-node-category] .detail-item { background:#252930; border-color:#d6dce51f; border-radius:.65rem; }
+.detail-panel[data-node-category] .detail-item::before { background:var(--node-accent); }
+.detail-panel[data-node-category] .detail-item-icon { color:var(--node-accent); background:#ffffff09; border-color:color-mix(in srgb,var(--node-accent),transparent 68%); }
+.detail-panel[data-node-category] .detail-level { color:var(--node-accent)!important; background:#ffffff09; border-color:color-mix(in srgb,var(--node-accent),transparent 68%); letter-spacing:.015em; }
+.detail-panel[data-node-category] .detail-item-button:hover,.detail-panel[data-node-category] .detail-item-button:focus-visible { border-color:var(--node-accent); background:#2b3039; }
+@media (prefers-reduced-motion:reduce) { .bubble[data-node-category] { transition:none!important; } }
