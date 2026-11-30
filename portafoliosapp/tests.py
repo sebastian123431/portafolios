@@ -341,7 +341,6 @@ class PortfolioViewTests(TestCase):
         graph_generator = (base_dir / "static" / "portafoliosapp" / "DigitalPortrait" / "graphGenerator.js").read_text(encoding="utf-8")
         graph_renderer = (base_dir / "static" / "portafoliosapp" / "DigitalPortrait" / "graphRenderer.js").read_text(encoding="utf-8")
         image_sampler = (base_dir / "static" / "portafoliosapp" / "DigitalPortrait" / "imageSampler.js").read_text(encoding="utf-8")
-        opencv_enhancer = (base_dir / "static" / "portafoliosapp" / "DigitalPortrait" / "openCvEnhancer.js").read_text(encoding="utf-8")
 
         self.assertIn("const enableLayoutLogs = false", main_script)
         self.assertIn("IntersectionObserver", portrait_script)
@@ -349,17 +348,14 @@ class PortfolioViewTests(TestCase):
         self.assertIn("progress >= 0.965 ? 1", portrait_script)
         self.assertIn("profile.fps", portrait_script)
         self.assertIn("maxNodes: mobile ? (constrained ? 190 : 280)", portrait_script)
-        self.assertIn("useOpenCV: !mobile && !reducedData", portrait_script)
-        self.assertIn('options.useOpenCV === false', image_sampler)
+        self.assertIn("cancelAnimationFrame(frameId)", portrait_script)
+        self.assertIn('"(prefers-reduced-motion: reduce)"', portrait_script)
+        self.assertIn("detectEdges(imageData, width, height)", image_sampler)
         self.assertIn('type === "face-surface"', graph_generator)
         self.assertIn("const buckets = new Map()", graph_generator)
         self.assertIn("bucketSize = connectionDistance", graph_generator)
         self.assertIn("refreshColors", graph_renderer)
         self.assertIn("faceSurface", graph_renderer)
-        self.assertIn("enhanceEdgesWithOpenCV", image_sampler)
-        self.assertIn("blendEdges", image_sampler)
-        self.assertIn("cv.Canny", opencv_enhancer)
-        self.assertIn("source.delete()", opencv_enhancer)
 
     def test_github_is_visible_and_cv_action_is_removed(self):
         response = self.client.get("/")
@@ -409,8 +405,11 @@ class PortfolioViewTests(TestCase):
         self.assertIn("/static/portafoliosapp/images/portrait/yo.png?v=", response.context["portrait_src"])
         self.assertIn("/static/portafoliosapp/DigitalPortrait/DigitalPortrait.css?v=", response.context["bio_css_src"])
         self.assertIn("/static/portafoliosapp/DigitalPortrait/DigitalPortrait.js?v=", response.context["bio_js_src"])
-        self.assertContains(response, "https://docs.opencv.org/4.12.0/opencv.js")
-        self.assertContains(response, "window.__opencvReady")
+        static_page = Path(__file__).resolve().parents[1] / "bibliografia" / "index.html"
+        for html in (response.content.decode(response.charset), static_page.read_text(encoding="utf-8")):
+            self.assertIn('<script type="module"', html)
+            self.assertNotIn("opencv.js", html)
+            self.assertNotIn("anime.min.js", html)
         self.assertContains(response, "data-protected-portrait")
         self.assertContains(response, 'class="portrait-guard"')
         self.assertContains(response, 'draggable="false"')

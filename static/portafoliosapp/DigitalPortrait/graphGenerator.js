@@ -1,4 +1,4 @@
-import { readPixel } from "./imageSampler.js";
+import { readPixel } from "./imageSampler.js?v=2";
 
 function randomFrom(seed) {
   let value = seed % 2147483647;

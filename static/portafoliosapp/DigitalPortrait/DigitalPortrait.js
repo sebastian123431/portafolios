@@ -1,20 +1,16 @@
-import { samplePortrait } from "./imageSampler.js";
-import { generateGraph } from "./graphGenerator.js";
-import { GraphRenderer } from "./graphRenderer.js";
+import { samplePortrait } from "./imageSampler.js?v=2";
+import { generateGraph } from "./graphGenerator.js?v=2";
+import { GraphRenderer } from "./graphRenderer.js?v=2";
 
-const animeDriver = window.anime || {
-  timeline: () => ({ seek: () => {}, add: () => ({}) }),
-};
+const RECONSTRUCTION_MS = 5200;
 
 function setPortraitMask(stage, progress) {
-  const visualProgress = normalizeProgress(progress);
-  const boundary = 8 + visualProgress * 112;
-  stage.style.setProperty("--digital-progress", visualProgress.toFixed(3));
+  const boundary = 8 + progress * 112;
   stage.style.setProperty("--portrait-progress", `${boundary.toFixed(2)}%`);
-  stage.style.setProperty("--portrait-saturate", Math.max(0.42, 1 - visualProgress * 0.52).toFixed(3));
-  stage.style.setProperty("--portrait-contrast", (1 + visualProgress * 0.1).toFixed(3));
-  stage.style.setProperty("--frame-opacity", (0.18 + visualProgress * 0.5).toFixed(3));
-  const pulseOpacity = 0.18 + visualProgress * 0.38;
+  stage.style.setProperty("--portrait-saturate", Math.max(0.42, 1 - progress * 0.52).toFixed(3));
+  stage.style.setProperty("--portrait-contrast", (1 + progress * 0.1).toFixed(3));
+  stage.style.setProperty("--frame-opacity", (0.18 + progress * 0.5).toFixed(3));
+  const pulseOpacity = 0.18 + progress * 0.38;
   stage.parentElement?.style.setProperty("--pulse-opacity", pulseOpacity.toFixed(3));
   stage.parentElement?.style.setProperty("--pulse-opacity-soft", (pulseOpacity * 0.65).toFixed(3));
 }
@@ -23,57 +19,17 @@ function normalizeProgress(progress) {
   return progress >= 0.965 ? 1 : Math.max(0, Math.min(1, progress));
 }
 
-function fitImageToStage(image, stage) {
-  const imageRatio = image.naturalWidth / image.naturalHeight;
-  stage.style.aspectRatio = imageRatio > 0 ? `${image.naturalWidth} / ${image.naturalHeight}` : "0.83";
-}
-
-async function loadPortrait(image) {
-  if (image.complete && image.naturalWidth > 0) return image;
-  await new Promise((resolve, reject) => {
-    image.addEventListener("load", resolve, { once: true });
-    image.addEventListener("error", reject, { once: true });
-  });
-  return image;
-}
-
-function createTimeline(state) {
-  return animeDriver.timeline({
-    autoplay: true,
-    loop: true,
-    direction: "alternate",
-    duration: 1000,
-    easing: "easeInOutSine",
-    update: () => {
-      state.onUpdate?.(state.progress);
-    },
-  }).add({
-    targets: state,
-    progress: [0, 1],
-    duration: 5200,
-    easing: "easeInOutSine",
-  });
-}
-
-function updateReadout(root, progress) {
-  const label = root.querySelector("[data-progress-label]");
-  if (label) label.textContent = `${Math.round(normalizeProgress(progress) * 100)}%`;
-}
-
 function performanceProfile() {
   const memory = navigator.deviceMemory || 8;
   const cores = navigator.hardwareConcurrency || 8;
-  const mobile = window.innerWidth < 760;
-  const reducedData = Boolean(navigator.connection && navigator.connection.saveData);
+  const mobile = window.matchMedia("(max-width: 760px)").matches;
+  const reducedData = Boolean(navigator.connection?.saveData);
   const constrained = memory <= 4 || cores <= 4 || reducedData;
-  const lite = mobile || constrained;
 
   return {
-    lite,
-    useOpenCV: !mobile && !reducedData,
-    sampleWidth: mobile ? (constrained ? 180 : 220) : constrained ? 260 : 400,
-    maxNodes: mobile ? (constrained ? 190 : 280) : constrained ? 380 : 980,
-    fps: mobile ? (constrained ? 14 : 18) : constrained ? 22 : 42,
+    sampleWidth: mobile ? 200 : 300,
+    maxNodes: mobile ? (constrained ? 190 : 280) : constrained ? 320 : 520,
+    fps: mobile || constrained ? 18 : 24,
   };
 }
 
@@ -100,82 +56,96 @@ async function boot(root) {
   const image = root.querySelector(".portrait");
   const graphCanvas = root.querySelector(".graph");
   const analysisCanvas = root.querySelector(".analysis-canvas");
-  const state = {
-    progress: 0,
-    onUpdate: (progress) => {
-      setPortraitMask(stage, progress);
-      updateReadout(root, progress);
-    },
-  };
-  const renderer = new GraphRenderer(graphCanvas, stage);
-  const profile = performanceProfile();
-  let running = true;
-  let visible = true;
-  let lastFrameTime = 0;
+  const readout = root.querySelector(".progress-readout");
+  const label = readout.querySelector("[data-progress-label]");
 
   try {
-    await loadPortrait(image);
-  } catch (error) {
+    await image.decode();
+  } catch {
     stage.classList.add("is-missing");
-    setPortraitMask(stage, 0);
-    renderer.resize();
     return;
   }
 
-  stage.classList.remove("is-missing");
-  fitImageToStage(image, stage);
-  renderer.resize();
+  stage.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+  const profile = performanceProfile();
+  const renderer = new GraphRenderer(graphCanvas, stage);
+  if (!renderer.ctx) return;
 
-  const sample = await samplePortrait(image, analysisCanvas, {
-    sampleWidth: profile.sampleWidth,
-    useOpenCV: profile.useOpenCV,
-  });
-  renderer.setGraph(generateGraph(sample, { maxNodes: profile.maxNodes }));
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    state.progress = 1;
-    state.onUpdate(state.progress);
-  } else {
-    createTimeline(state);
+  try {
+    const sample = samplePortrait(image, analysisCanvas, profile.sampleWidth);
+    if (!sample) return;
+    const graph = generateGraph(sample, { maxNodes: profile.maxNodes });
+    if (!graph.nodes.length) return;
+    renderer.setGraph(graph);
+  } catch {
+    // Keep the original photo visible if canvas sampling fails.
+    return;
   }
 
-  const renderLoop = (time) => {
-    if (!running) return;
-    const frameInterval = 1000 / profile.fps;
-    if (visible && time - lastFrameTime >= frameInterval) {
-      renderer.render(normalizeProgress(state.progress), time);
-      lastFrameTime = time;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const canObserve = "IntersectionObserver" in window;
+  const frameInterval = 1000 / profile.fps;
+  let visible = !canObserve;
+  let frameId = null;
+  let lastFrameTime = null;
+  let elapsed = 0;
+  let needsResize = true;
+
+  function scheduleFrame() {
+    if (frameId === null && visible && !document.hidden) {
+      frameId = requestAnimationFrame(renderFrame);
     }
-    requestAnimationFrame(renderLoop);
-  };
-
-  let resizeTimer = null;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      renderer.resize();
-      setPortraitMask(stage, state.progress);
-    }, 180);
-  });
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
-    }, { threshold: 0.05 });
-    observer.observe(root);
   }
 
-  document.addEventListener("visibilitychange", () => {
-    running = !document.hidden;
-    if (running) requestAnimationFrame(renderLoop);
-  });
+  function renderFrame(time) {
+    frameId = null;
+    const delta = lastFrameTime === null ? 0 : time - lastFrameTime;
+    if (needsResize || lastFrameTime === null || delta >= frameInterval) {
+      if (needsResize) {
+        renderer.resize();
+        needsResize = false;
+      }
+      if (!motion.matches) elapsed += delta;
+      lastFrameTime = time;
+      const progress = motion.matches
+        ? 1
+        : normalizeProgress((1 - Math.cos(Math.PI * elapsed / RECONSTRUCTION_MS)) / 2);
+      setPortraitMask(stage, progress);
+      const percentage = `${Math.round(progress * 100)}%`;
+      if (label.textContent !== percentage) label.textContent = percentage;
+      renderer.render(progress, elapsed);
+      if (readout.hidden) readout.hidden = false;
+    }
+    if (!motion.matches) scheduleFrame();
+  }
 
-  requestAnimationFrame((time) => {
-    renderer.resize();
-    setPortraitMask(stage, state.progress);
-      renderer.render(normalizeProgress(state.progress), time);
-  });
+  function updateVisibility() {
+    if (visible && !document.hidden) {
+      scheduleFrame();
+      return;
+    }
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    lastFrameTime = null;
+  }
 
-  requestAnimationFrame(renderLoop);
+  window.addEventListener("resize", () => {
+    needsResize = true;
+    scheduleFrame();
+  });
+  motion.addEventListener?.("change", () => {
+    lastFrameTime = null;
+    scheduleFrame();
+  });
+  document.addEventListener("visibilitychange", updateVisibility);
+  if (canObserve) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.05;
+      updateVisibility();
+    }, { threshold: 0.05 });
+    observer.observe(stage);
+  }
+  scheduleFrame();
 }
 
 document.querySelectorAll("[data-digital-portrait]").forEach((root) => {

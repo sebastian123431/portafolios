@@ -30,7 +30,7 @@
           portafolio</span></a>
     </nav>
 
-    <section class="digitalization" data-digital-portrait data-portrait-src="{{ portrait_src }}">
+    <section class="digitalization" data-digital-portrait>
       <div class="hero-grid">
         <article class="bio-copy">
           <div class="bio-availability"><span aria-hidden="true"></span> Disponible para nuevos desafíos</div>
@@ -89,7 +89,7 @@
               <span>Col&oacute;calo en static/portafoliosapp/images/portrait/yo.png</span>
             </div>
           </div>
-          <div class="progress-readout" aria-hidden="true">
+          <div class="progress-readout" aria-hidden="true" hidden>
             <span>Reconstrucci&oacute;n digital</span>
             <span data-progress-label>0%</span>
           </div>
@@ -99,30 +99,6 @@
 
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
-  <script>
-    window.__opencvReady = new Promise((resolve) => {
-      const mobile = window.matchMedia("(max-width: 760px)").matches;
-      const reducedData = Boolean(navigator.connection && navigator.connection.saveData);
-      if (mobile || reducedData) {
-        resolve(null);
-        return;
-      }
-
-      window.__resolveOpenCVReady = resolve;
-      window.Module = {
-        onRuntimeInitialized() {
-          resolve(window.cv);
-        },
-      };
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = "https://docs.opencv.org/4.12.0/opencv.js";
-      script.onerror = () => resolve(null);
-      document.head.appendChild(script);
-      window.setTimeout(() => resolve(null), 3200);
-    });
-  </script>
   <script type="module" src="{{ bio_js_src }}"></script>
 </body>
 

@@ -9,7 +9,6 @@ export class GraphRenderer {
     this.ctx = canvas.getContext("2d");
     this.width = 0;
     this.height = 0;
-    this.pixelRatio = 1;
     this.graph = { nodes: [], connections: [] };
     this.colors = {
       accent: "#00d9ff",
@@ -23,10 +22,9 @@ export class GraphRenderer {
 
   resize() {
     const rect = this.stage.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     this.width = Math.max(1, Math.round(rect.width));
     this.height = Math.max(1, Math.round(rect.height));
-    this.pixelRatio = ratio;
     this.canvas.width = Math.round(this.width * ratio);
     this.canvas.height = Math.round(this.height * ratio);
     this.canvas.style.width = `${this.width}px`;

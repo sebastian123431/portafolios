@@ -422,6 +422,10 @@ h2 {
   text-transform: uppercase;
 }
 
+.progress-readout[hidden] {
+  display: none;
+}
+
 .progress-readout::before,
 .progress-readout::after {
   display: none;
