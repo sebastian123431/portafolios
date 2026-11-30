@@ -169,7 +169,7 @@ class PortfolioViewTests(TestCase):
 
         self.assertEqual(
             [item["label"] for item in tech["children"]],
-            ["Backend", "Mobile", "Datos", "Herramientas", "Infraestructura", "Escritorio", "Integración", "Análisis y QA", "Investigación"],
+            ["Backend", "Frontend", "Full Stack", "Mobile", "Datos", "Herramientas", "Infraestructura", "Escritorio", "Integración", "Análisis y QA", "Investigación"],
         )
         self.assertEqual([section["heading"] for section in job["sections"]], ["Desarrollo de software", "Soporte e infraestructura"])
         for skill in tech["children"]:
