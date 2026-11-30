@@ -378,7 +378,7 @@ class PortfolioViewTests(TestCase):
         whatsapp = next(child for child in contact["children"] if child["label"] == "WhatsApp")
         self.assertEqual(whatsapp["actions"][0]["href"], "https://wa.me/56953804158")
         self.assertContains(response, "Ver CV")
-        self.assertTrue((settings.BASE_DIR / "static/portafoliosapp/docs/cv-profesional-2026.html").is_file())
+        self.assertTrue((settings.BASE_DIR / "static/portafoliosapp/docs/cv-sebastian-espindola.pdf").is_file())
 
     def test_recent_projects_are_present_with_honest_status(self):
         response = self.client.get("/")
