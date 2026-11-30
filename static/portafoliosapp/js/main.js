@@ -154,6 +154,10 @@
     "Infraestructura": ["Infraestructura"],
     "Arquitectura Cloud": ["Arquitectura", "Cloud"],
     "Asistente de Informática": ["Asistente", "de Informática"],
+    "Desarrollo y soporte TI": ["Desarrollo y", "soporte TI"],
+    "Modernización industrial": ["Modernización", "industrial"],
+    "Continuidad operativa": ["Continuidad", "operativa"],
+    "Motor de personajes": ["Motor de", "personajes"],
     "Desarrollador Full Stack": ["Desarrollador", "Full Stack"],
     "Soporte Computacional": ["Soporte", "Computacional"],
     "CCNAv7: Introduction to Networks": ["CCNAv7:", "Introduction", "to Networks"],
@@ -446,48 +450,103 @@
 
 
   function planModuleLayout(width,height,topInset,count){
-    const margin = width < 600 ? 10 : 22;
-    const gap = width < 600 ? 10 : 18;
-    const top = Math.max(margin, topInset);
-    const bottom = height-margin;
-    const w = width-2*margin, h=bottom-top;
-    const cx=width/2, cy=(top+bottom)/2;
-    const cap = count<=2 ? 150 : count>=9 ? 138 : 148;
-    function separate(a,b){
-      return Math.abs(a.x-b.x)>= (a.size+b.size)/2+gap-0.001 ||
-             Math.abs(a.y-b.y)>= (a.size+b.size)/2+gap-0.001;
-    }
+    const margin=width<600?14:Math.min(50,Math.max(28,width*.04));
+    const gap=width<600?12:22;
+    const top=Math.max(margin,topInset),bottom=height-margin;
+    const w=width-2*margin,h=bottom-top,cx=width/2,cy=(top+bottom)/2;
+    const cap=count<=2?150:count>=9?130:140;
+    if(!count||w<=0||h<=0)return null;
     function valid(parent,children){
       const all=[parent,...children];
-      return all.every((p,i)=>p.x-p.size/2>=margin-0.001 && p.x+p.size/2<=width-margin+0.001 && p.y-p.size/2>=top-0.001 && p.y+p.size/2<=bottom+0.001 && all.slice(i+1).every(q=>separate(p,q)));
+      return all.every((p,i)=>p.x-p.size/2>=margin-.001&&p.x+p.size/2<=width-margin+.001&&p.y-p.size/2>=top-.001&&p.y+p.size/2<=bottom+.001&&all.slice(i+1).every(q=>Math.abs(p.x-q.x)>=(p.size+q.size)/2+gap-.001||Math.abs(p.y-q.y)>=(p.size+q.size)/2+gap-.001));
     }
-    if(!count)return null;
     let best=null;
-    // Prefer the original constellation whenever the cards fit, not just their inscribed circles.
-    for(let s=cap;s>=44;s-=2){
-      const ps=Math.min(142,Math.max(44,Math.round(s*(count<=2?0.9:1.03))));
+    for(let s=cap;s>=56;s-=2){
+      const ps=Math.min(144,Math.round(s*(count<=2?.96:1.08)));
       const parent={x:cx,y:cy,size:ps};
-      const rx=(w-s)/2,ry=(h-s)/2;
-      if(rx<=0||ry<=0)continue;
-      const phase=count===2&&w>=h?0:-Math.PI/2;
-      const children=Array.from({length:count},(_,i)=>{const a=phase+2*Math.PI*i/count;return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),size:s};});
-      if(valid(parent,children)){best={parent,children,mode:"orbit",gap};break;}
+      if(count<=2){
+        const distance=(ps+s)/2+gap*1.7;
+        for(const horizontal of [w>=h,w<h]){
+          const children=Array.from({length:count},(_,i)=>{const sign=i===0?1:-1;return{x:cx+(horizontal?sign*distance:0),y:cy+(horizontal?0:sign*distance),size:s}});
+          if(valid(parent,children))return{parent,children,mode:"orbit",gap,rx:horizontal?distance:0,ry:horizontal?0:distance};
+        }
+        continue;
+      }
+      let candidate=null;
+      const maxX=(w-s)/2,maxY=(h-s)/2;
+      if(maxX<=0||maxY<=0)continue;
+      for(const ratio of [1,1.15,1.3,1.45,1.6,1.75,2,.85,.7]){
+        const maxR=Math.min(maxY,maxX/ratio);
+        const make=r=>Array.from({length:count},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/count;return{x:cx+r*ratio*Math.cos(a),y:cy+r*Math.sin(a),size:s}});
+        if(!valid(parent,make(maxR)))continue;
+        let lo=0,hi=maxR;
+        for(let i=0;i<14;i++){const mid=(lo+hi)/2;if(valid(parent,make(mid)))hi=mid;else lo=mid;}
+        const radius=Math.min(maxR,hi+Math.min(12,gap*.5));
+        const rx=radius*ratio,ry=radius;
+        const score=rx*ry*(1+.25*Math.abs(Math.log(ratio)));
+        if(!candidate||score<candidate.score)candidate={parent,children:make(radius),mode:"orbit",gap,rx,ry,score};
+      }
+      if(candidate){best=candidate;break;}
     }
-    // A compact grid is preferable to tiny, overlapping orbit cards on narrow stages.
     let grid=null;
     for(let cols=1;cols<=Math.min(count,6);cols++){
       const rows=Math.ceil(count/cols);
-      const s=Math.floor(Math.min(cap,(w-gap*(cols-1))/cols,(h-gap*rows)/(rows+0.9)));
-      if(s<32)continue;
-      const ps=Math.min(142,Math.round(s*.9));
-      const total=ps+gap+rows*s+(rows-1)*gap;
-      const first=top+(h-total)/2;
+      const s=Math.floor(Math.min(cap,(w-gap*(cols-1))/cols,(h-gap*rows)/(rows+.9)));
+      if(s<44)continue;
+      const ps=Math.min(144,Math.round(s*.9)),total=ps+gap+rows*s+(rows-1)*gap,first=top+(h-total)/2;
       const parent={x:cx,y:first+ps/2,size:ps};
-      const children=Array.from({length:count},(_,i)=>{const row=Math.floor(i/cols),col=i%cols,n=Math.min(cols,count-row*cols);return{x:cx+(col-(n-1)/2)*(s+gap),y:first+ps+gap+s/2+row*(s+gap),size:s};});
-      if(valid(parent,children)&&(!grid||s>grid.children[0].size))grid={parent,children,mode:"grid",gap};
+      const children=Array.from({length:count},(_,i)=>{const row=Math.floor(i/cols),col=i%cols,n=Math.min(cols,count-row*cols);return{x:cx+(col-(n-1)/2)*(s+gap),y:first+ps+gap+s/2+row*(s+gap),size:s}});
+      if(valid(parent,children)&&(!grid||s>grid.children[0].size))grid={parent,children,mode:"grid",gap,rx:0,ry:0};
     }
-    if(grid&&(!best||best.children[0].size<Math.min(84,grid.children[0].size*.8)))return grid;
+    if(grid&&(!best||best.children[0].size<Math.min(88,grid.children[0].size*.8)))return grid;
     return best||grid;
+  }
+
+
+  function applyModuleCard(element,data,point,isParent) {
+    const s=point.size;
+    element.style.setProperty("--bubble-size",s+"px");
+    element.style.setProperty("width",s+"px","important");
+    element.style.setProperty("height",s+"px","important");
+    setPosition(element,point.x,point.y);
+    const content=element.querySelector(".bubble-content");
+    const label=element.querySelector(".label");
+    const icon=element.querySelector(".icon");
+    const meta=element.querySelector(isParent?".micro":".level-tag");
+    if(!content||!label)return;
+    const title=data.label||data.name||"";
+    const longest=Math.max(...title.split(/\s+/).map(word=>word.length),1);
+    let font=Math.min(isParent?19:16,Math.max(8,s*(isParent?.135:.116)),s*.83/(longest*.58));
+    let iconSize=Math.min(isParent?32:34,Math.max(12,s*.23));
+    if(icon){
+      for(const key of ["width","height","min-width"])icon.style.setProperty(key,iconSize+"px","important");
+      icon.style.setProperty("font-size",Math.max(10,iconSize*.65)+"px","important");
+      icon.style.setProperty("padding",icon.tagName==="IMG"?"3px":"0","important");
+    }
+    if(meta){
+      meta.style.setProperty("font-size",Math.min(11,Math.max(8,s*.073))+"px","important");
+      if(!isParent){
+        const aliases={"Experiencia actual · 2026":"Actual · 2026","Proyecto empresarial · En desarrollo":"En desarrollo","Proyecto personal · I+D experimental":"Personal · I+D","Proyecto personal · Prototipo":"Personal · Prototipo","Experiencia y propuesta técnica":"Propuesta técnica","Práctica y formación":"Práctica / formación"};
+        const original=data.level||data.badge||"";
+        meta.textContent=aliases[original]||original;
+        meta.title=original;
+        meta.style.setProperty("display",s<76?"none":"block","important");
+      }
+    }
+    label.style.setProperty("font-size",font+"px","important");
+    label.style.setProperty("max-width","100%","important");
+    label.style.setProperty("line-height","1.15","important");
+    // Measure rendered glyphs as well as the vertical stack. Never split a word.
+    const fits=()=>label.scrollWidth<=label.clientWidth+1&&content.scrollHeight<=content.clientHeight+1;
+    for(let i=0;i<18&&!fits()&&font>7;i++){
+      font-=.5;label.style.setProperty("font-size",font+"px","important");
+    }
+    if(!fits()&&meta&&!isParent){
+      meta.style.setProperty("display","none","important");
+    }
+    for(let i=0;i<8&&!fits()&&font>6;i++){
+      font-=.5;label.style.setProperty("font-size",font+"px","important");
+    }
   }
 
   function arrangeModule(parent, parentBubble, childElements) {
@@ -499,16 +558,16 @@
     scene.classList.toggle("module-grid-layout", plan?.mode === "grid");
     if (!plan || !parentBubble) return false;
     const root = document.documentElement;
+    const frame = scene.querySelector(".module-frame");
+    if (frame) {
+      frame.style.width = `${Math.max(plan.parent.size*1.65,plan.rx*2)}px`;
+      frame.style.height = `${Math.max(plan.parent.size*1.65,plan.ry*2)}px`;
+    }
     root.style.setProperty("--module-child-size", `${plan.children[0].size}px`);
     root.style.setProperty("--module-parent-size", `${plan.parent.size}px`);
     scene.classList.toggle("module-compact-nodes", plan.children[0].size < 95);
-    setPosition(parentBubble, plan.parent.x, plan.parent.y);
-    applyDynamicBubbleSizing(parentBubble, parent, "primary module-parent");
-    childElements.forEach((element,index)=>{
-      const point=plan.children[index];
-      setPosition(element,point.x,point.y);
-      applyDynamicBubbleSizing(element,parent.children[index],"child module-child");
-    });
+    applyModuleCard(parentBubble,parent,plan.parent,true);
+    childElements.forEach((element,index)=>applyModuleCard(element,parent.children[index],plan.children[index],false));
     return true;
   }
 
@@ -2869,6 +2928,7 @@
     }
   });
 
+  document.fonts?.ready.then(() => { if (currentLevel === "children") stabilizeLayout(); });
   window.addEventListener("resize", () => {
     scheduleViewportAdapt();
   });

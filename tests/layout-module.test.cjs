@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('static/portafoliosapp/js/main.js','utf8');
+const start=source.indexOf('  function planModuleLayout('),end=source.indexOf('  function applyModuleCard(',start);
+assert.ok(start>=0&&end>start);
+const plan=vm.runInNewContext(source.slice(start,end)+'\nplanModuleLayout');
+test('module layouts: bounds and rectangular collisions',()=>{for(const w of [320,360,390,520,768,996,1198,1291,1600,1920])for(const h of [180,260,390,486,676,826,1080])for(const n of [2,7,10,11]){const p=plan(w,h,65,n);if(!p)continue;assert.equal(p.children.length,n);const all=[p.parent,...p.children];for(const [i,a] of all.entries()){assert.ok(a.x-a.size/2>=0&&a.y-a.size/2>=64.999&&a.x+a.size/2<=w+.001&&a.y+a.size/2<=h+.001);for(const b of all.slice(i+1))assert.ok(Math.abs(a.x-b.x)>=(a.size+b.size)/2+p.gap-.001||Math.abs(a.y-b.y)>=(a.size+b.size)/2+p.gap-.001);}}});
+test('sparse modules stay near the centre even on wide screens',()=>{const p=plan(1920,1080,90,2);assert.ok(p.rx<250);assert.ok(p.children.every(c=>Math.abs(c.x-960)<250));});
+test('dense modules remain legible on desktop',()=>{for(const n of [7,10,11]){const p=plan(1291,826,65,n);assert.ok(p.children[0].size>=100);assert.ok(p.rx<600);}});
