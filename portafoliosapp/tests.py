@@ -389,6 +389,16 @@ class PortfolioViewTests(TestCase):
         self.assertNotIn("clientflow", ids)
         self.assertContains(response, "Comprender el problema es tan importante como desarrollar la solución.")
 
+    def test_editorial_redesign_preserves_cv_and_navigation(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'class="secondary-action cv-entry"')
+        self.assertContains(response, "cv-sebastian-espindola.pdf")
+        self.assertContains(response, "editorial-index")
+        script = (settings.BASE_DIR / "static/portafoliosapp/js/main.js").read_text(encoding="utf-8")
+        self.assertIn("data-detail-back", script)
+        self.assertIn("cv-document", script)
+        self.assertIn("Descargar PDF", script)
+
     def test_profile_panel_links_to_bibliography(self):
         response = self.client.get("/")
         bubbles = json.loads(response.context["bubbles_json"])

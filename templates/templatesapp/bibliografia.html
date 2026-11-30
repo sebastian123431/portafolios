@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Perfil profesional profesional de {{ name }} con retrato digital interactivo.">
+  <meta name="description" content="Perfil profesional de {{ name }} con retrato digital interactivo.">
   <title>Perfil profesional - {{ name }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
   <link rel="alternate icon" type="image/png" href="{% static 'portafoliosapp/images/favicon.png' %}">
@@ -37,7 +37,7 @@
           <p class="kicker">Perfil profesional / 2026</p>
           <h1>{{ name }}</h1>
           <p class="bio-role">{{ role }}</p>
-          <p class="bio-lead">Comprender el problema es tan importante como desarrollar la solución.</p>
+          <p class="bio-lead">Comprender el problema es tan importante como <span>desarrollar la solución.</span></p>
 
           <div class="bio-actions" aria-label="Enlaces profesionales">
             <a class="bio-action-primary" href="{{ linkedin_url }}" target="_blank" rel="noopener"><i
@@ -45,7 +45,7 @@
             <a class="bio-action-secondary" href="{{ github_url }}" target="_blank" rel="noopener"><i
                 class="bi bi-github" aria-hidden="true"></i> GitHub</a>
             <a class="bio-action-secondary" href="https://wa.me/56953804158" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
-            <a class="bio-action-secondary" href="{% static 'portafoliosapp/docs/cv-sebastian-espindola.pdf' %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-person" aria-hidden="true"></i> Ver CV (PDF)</a>
+            <a class="bio-action-secondary bio-cv-entry" href="{% static 'portafoliosapp/docs/cv-sebastian-espindola.pdf' %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver CV (PDF)</a>
           </div>
 
           <div class="bio-proof" aria-label="Resultados profesionales">
@@ -63,6 +63,7 @@
             <span>WebSockets</span>
           </div>
           <div class="bio-summary" aria-label="Perfil profesional">
+            <h2>Mi enfoque profesional</h2>
             <p>Soy Ingeniero en Informática titulado en INACAP. Desarrollo e integro soluciones empresariales, desde el levantamiento de requerimientos hasta producción y mejora continua.</p>
             <p>Mi experiencia abarca aplicaciones web, móviles y de escritorio, automatización, auditoría de bases de datos, análisis de información, pruebas de software y soporte a la continuidad operativa.</p>
             <p>En mis proyectos personales exploro videojuegos, visión computacional, generación de recursos gráficos e inteligencia artificial. Me caracterizo por la persistencia, iniciativa, autonomía y pensamiento analítico.</p>

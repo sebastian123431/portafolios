@@ -947,6 +947,7 @@
     element.className = `bubble ${variant}`;
     element.dataset.id = data.id || data.label;
     element.dataset.nodeLabel = data.label || data.name || "";
+    element.title = data.label || data.name || "";
     element.dataset.nodeCategory = variant.includes("child") ? activeId : (data.id || "profile");
     element.setAttribute("aria-label", data.label || data.name || "Nodo");
     element.style.setProperty("--bubble-color", data.color || centerData.color || "#35f2a7");
@@ -1147,6 +1148,7 @@
       document.body.classList.add("home-level");
       const grid = document.createElement("div");
       grid.className = "portfolio-map-grid";
+      grid.setAttribute("aria-label", "Áreas del portafolio profesional");
       scene.appendChild(grid);
 
       const center = createBubble(centerData, "center");
@@ -1771,12 +1773,16 @@
       node.classList.toggle("node-selected", node.dataset.nodeLabel === (data.label || data.name));
     });
     const items = data.children || [];
+    const module = bubbles.find((node) => node.id === activeId);
+    const isModuleLeaf = currentLevel === "children" && module && data.label !== module.label;
+    const cvAction = data.label === "Currículum" ? (data.actions || []).find((action) => /\.pdf(?:$|\?)/i.test(action.href || "")) : null;
     const itemHTML = items
       .map(
         (item, index) => `
           <button class="detail-item detail-item-button" type="button" data-detail-index="${index}" aria-label="Abrir detalle de ${escapeHTML(item.label)}">
             <span class="detail-item-icon">${item.image ? `<img class="detail-item-image" src="${escapeHTML(item.image)}" alt="Logo de ${escapeHTML(item.label)}" loading="lazy" decoding="async" />` : `<i class="bi ${escapeHTML(item.icon || "bi-circle")}" aria-hidden="true"></i>`}</span>
             <strong>${escapeHTML(item.label)}</strong>
+            <i class="bi bi-arrow-up-right detail-item-arrow" aria-hidden="true"></i>
             ${(item.level || item.badge) ? `<span class="detail-level">${escapeHTML(item.level || item.badge)}</span>` : ""}
             <span>${escapeHTML(item.text || item.content || "Selecciona para ver el detalle completo.")}</span>
           </button>
@@ -1906,9 +1912,17 @@
       `
       : "";
 
+    panel.scrollTop = 0;
     content.innerHTML = `
-      <p class="detail-eyebrow">${escapeHTML(currentLevel === "children" ? "Módulo activo" : "Perfil base")}</p>
-      <h2 class="detail-title">${escapeHTML(data.label || data.name)}</h2>
+      ${isModuleLeaf ? `<button type="button" class="detail-back" data-detail-back><i class="bi bi-arrow-left" aria-hidden="true"></i> ${escapeHTML(module.label)}</button>` : ""}
+      <div class="detail-heading-block">
+        <div class="detail-heading-icon">${iconHTML(data, "")}</div>
+        <div class="detail-heading-copy">
+          <p class="detail-eyebrow">${escapeHTML(isModuleLeaf ? module.label : currentLevel === "children" ? "Explorador profesional" : "Perfil profesional")}</p>
+          <h2 class="detail-title">${escapeHTML(data.label || data.name)}</h2>
+          ${items.length ? `<p class="detail-count">${items.length} elementos para explorar</p>` : ""}
+        </div>
+      </div>
       ${data.content ? `<p class="detail-copy">${escapeHTML(data.content)}</p>` : ""}
       ${valueHTML}
       ${detailsHTML}
@@ -1916,7 +1930,7 @@
       ${renderSections(data)}
       ${renderArchitecture(data)}
       ${renderSimulation(data)}
-      ${renderActions(data)}
+      ${cvAction ? `<section class="cv-document" aria-label="Currículum profesional"><div class="cv-document-art" aria-hidden="true"><i class="bi bi-file-earmark-pdf"></i><span>PDF</span></div><div class="cv-document-copy"><strong>Currículum profesional</strong><span>Documento original · Formato PDF</span><a class="detail-action" href="${escapeHTML(cvAction.href)}" target="_blank" rel="noopener noreferrer">Abrir documento <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a class="cv-download" href="${escapeHTML(cvAction.href)}" download><i class="bi bi-download" aria-hidden="true"></i> Descargar PDF</a></div></section>` : renderActions(data)}
       ${tagsHTML}
       ${renderEvidence(data)}
       ${renderGallery(data)}
@@ -1929,6 +1943,7 @@
       ${mapHTML}
     `;
 
+    content.querySelector("[data-detail-back]")?.addEventListener("click", () => showPanel(module));
     content.querySelectorAll("[data-detail-index]").forEach((itemButton) => {
       itemButton.addEventListener("click", () => {
         const item = items[Number(itemButton.dataset.detailIndex)];

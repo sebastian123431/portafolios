@@ -574,3 +574,7 @@ canvas {
         width: 100%;
     }
 }
+
+/* Consistent formal styling for the Django document-management views. */
+:root{--bg:#f1f3f6;--surface:#fff;--surface-soft:#f7f8fa;--text:#192431;--muted:#566476;--line:#d7dee7;--primary:#315e7f;--primary-dark:#254965;--radius:12px;--shadow:0 8px 26px rgba(16,24,40,.08);}
+.card{border-radius:12px;}.page-header h1{letter-spacing:-.025em;}.nav-list a{border-radius:7px;}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #315e7f;outline-offset:2px;}
