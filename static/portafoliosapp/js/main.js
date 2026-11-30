@@ -444,6 +444,74 @@
     }
   }
 
+
+  function planModuleLayout(width,height,topInset,count){
+    const margin = width < 600 ? 10 : 22;
+    const gap = width < 600 ? 10 : 18;
+    const top = Math.max(margin, topInset);
+    const bottom = height-margin;
+    const w = width-2*margin, h=bottom-top;
+    const cx=width/2, cy=(top+bottom)/2;
+    const cap = count<=2 ? 150 : count>=9 ? 138 : 148;
+    function separate(a,b){
+      return Math.abs(a.x-b.x)>= (a.size+b.size)/2+gap-0.001 ||
+             Math.abs(a.y-b.y)>= (a.size+b.size)/2+gap-0.001;
+    }
+    function valid(parent,children){
+      const all=[parent,...children];
+      return all.every((p,i)=>p.x-p.size/2>=margin-0.001 && p.x+p.size/2<=width-margin+0.001 && p.y-p.size/2>=top-0.001 && p.y+p.size/2<=bottom+0.001 && all.slice(i+1).every(q=>separate(p,q)));
+    }
+    if(!count)return null;
+    let best=null;
+    // Prefer the original constellation whenever the cards fit, not just their inscribed circles.
+    for(let s=cap;s>=44;s-=2){
+      const ps=Math.min(142,Math.max(44,Math.round(s*(count<=2?0.9:1.03))));
+      const parent={x:cx,y:cy,size:ps};
+      const rx=(w-s)/2,ry=(h-s)/2;
+      if(rx<=0||ry<=0)continue;
+      const phase=count===2&&w>=h?0:-Math.PI/2;
+      const children=Array.from({length:count},(_,i)=>{const a=phase+2*Math.PI*i/count;return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),size:s};});
+      if(valid(parent,children)){best={parent,children,mode:"orbit",gap};break;}
+    }
+    // A compact grid is preferable to tiny, overlapping orbit cards on narrow stages.
+    let grid=null;
+    for(let cols=1;cols<=Math.min(count,6);cols++){
+      const rows=Math.ceil(count/cols);
+      const s=Math.floor(Math.min(cap,(w-gap*(cols-1))/cols,(h-gap*rows)/(rows+0.9)));
+      if(s<32)continue;
+      const ps=Math.min(142,Math.round(s*.9));
+      const total=ps+gap+rows*s+(rows-1)*gap;
+      const first=top+(h-total)/2;
+      const parent={x:cx,y:first+ps/2,size:ps};
+      const children=Array.from({length:count},(_,i)=>{const row=Math.floor(i/cols),col=i%cols,n=Math.min(cols,count-row*cols);return{x:cx+(col-(n-1)/2)*(s+gap),y:first+ps+gap+s/2+row*(s+gap),size:s};});
+      if(valid(parent,children)&&(!grid||s>grid.children[0].size))grid={parent,children,mode:"grid",gap};
+    }
+    if(grid&&(!best||best.children[0].size<Math.min(84,grid.children[0].size*.8)))return grid;
+    return best||grid;
+  }
+
+  function arrangeModule(parent, parentBubble, childElements) {
+    const rect = scene.getBoundingClientRect();
+    const bar = document.querySelector(".topbar");
+    const topInset = Math.max(12, (bar?.getBoundingClientRect().bottom || 0) - rect.top + 12);
+    const plan = planModuleLayout(scene.clientWidth || rect.width, scene.clientHeight || rect.height, topInset, childElements.length);
+    scene.classList.toggle("module-list-only", !plan);
+    scene.classList.toggle("module-grid-layout", plan?.mode === "grid");
+    if (!plan || !parentBubble) return false;
+    const root = document.documentElement;
+    root.style.setProperty("--module-child-size", `${plan.children[0].size}px`);
+    root.style.setProperty("--module-parent-size", `${plan.parent.size}px`);
+    scene.classList.toggle("module-compact-nodes", plan.children[0].size < 95);
+    setPosition(parentBubble, plan.parent.x, plan.parent.y);
+    applyDynamicBubbleSizing(parentBubble, parent, "primary module-parent");
+    childElements.forEach((element,index)=>{
+      const point=plan.children[index];
+      setPosition(element,point.x,point.y);
+      applyDynamicBubbleSizing(element,parent.children[index],"child module-child");
+    });
+    return true;
+  }
+
   function relayoutCurrentScene() {
     fitNodeScale(currentLevel === "children" ? (bubbles.find((bubble) => bubble.id === activeId)?.children || []).length : 0);
     drawTechField();
@@ -455,13 +523,7 @@
 
       const parentBubble = scene.querySelector(".module-parent");
       const childElements = Array.from(scene.querySelectorAll(".module-child"));
-      const rect = scene.getBoundingClientRect();
-      const viewport = readViewport();
-      const parentY = childrenParentY(rect, viewport, isPanelExpanded());
-      if (parentBubble) setPosition(parentBubble, rect.width / 2, parentY);
-      graphLayout(active.children || [], "children").forEach(({ x, y }, index) => {
-        if (childElements[index]) setPosition(childElements[index], x, y);
-      });
+      if (!arrangeModule(active, parentBubble, childElements)) return;
       requestAnimationFrame(() => {
         syncClusterFrameCenter();
         drawConnectors(parentBubble, childElements);
@@ -838,18 +900,17 @@
     if (!dataLines || !centerElement || !nodeElements.length) return;
 
     const rect = scene.getBoundingClientRect();
-    const centerRect = centerElement.getBoundingClientRect();
+    if (scene.classList.contains("module-list-only")) return;
     const start = {
-      x: centerRect.left + centerRect.width / 2 - rect.left,
-      y: centerRect.top + centerRect.height / 2 - rect.top,
+      x: centerElement.offsetLeft + centerElement.offsetWidth / 2,
+      y: centerElement.offsetTop + centerElement.offsetHeight / 2,
     };
 
     dataLines.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
     dataLines.innerHTML = nodeElements.map((node, index) => {
-      const nodeRect = node.getBoundingClientRect();
       const end = {
-        x: nodeRect.left + nodeRect.width / 2 - rect.left,
-        y: nodeRect.top + nodeRect.height / 2 - rect.top,
+        x: node.offsetLeft + node.offsetWidth / 2,
+        y: node.offsetTop + node.offsetHeight / 2,
       };
       const dx = end.x - start.x;
       const dy = end.y - start.y;
@@ -972,7 +1033,9 @@
       const styles = getComputedStyle(document.documentElement);
       const value = variant === "center"
         ? styles.getPropertyValue("--core-size")
-        : variant.includes("module-child")
+        : variant.includes("module-parent")
+          ? styles.getPropertyValue("--module-parent-size")
+          : variant.includes("module-child")
           ? styles.getPropertyValue("--module-child-size")
           : variant.includes("child")
           ? styles.getPropertyValue("--child-size")
@@ -1153,6 +1216,7 @@
 
     clearScene(() => {
       document.body.classList.add("home-level");
+      scene.classList.remove("module-list-only", "module-grid-layout", "module-compact-nodes");
       const grid = document.createElement("div");
       grid.className = "portfolio-map-grid";
       grid.setAttribute("aria-label", "Áreas del portafolio profesional");
@@ -1196,10 +1260,6 @@
 
       const created = [parentBubble];
       const childElements = [];
-      const rect = scene.getBoundingClientRect();
-
-      setPosition(parentBubble, rect.width / 2, childrenParentY(rect, readViewport(), isPanelExpanded()));
-
       children.forEach((item, index) => {
         const element = createBubble(
           {
@@ -1216,9 +1276,7 @@
         childElements.push(element);
       });
 
-      graphLayout(children, "children").forEach(({ x, y }, index) => {
-        setPosition(childElements[index], x, y);
-      });
+      arrangeModule(parent, parentBubble, childElements);
 
       animateIn(created);
       if (!prefersReduced) {
