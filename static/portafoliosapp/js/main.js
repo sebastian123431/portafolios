@@ -158,6 +158,11 @@
     "Soporte Computacional": ["Soporte", "Computacional"],
     "CCNAv7: Introduction to Networks": ["CCNAv7:", "Introduction", "to Networks"],
     "Google AI Essentials": ["Google AI", "Essentials"],
+    "Innovación y Emprendimiento": ["Innovación y", "Emprendimiento"],
+    "Diseño y Gestión de Base de Datos": ["Diseño y Gestión", "de Base de Datos"],
+    "Diseño Ágil de Sistemas": ["Diseño Ágil", "de Sistemas"],
+    "Ingeniería en Informática": ["Ingeniería en", "Informática"],
+    "INACAP Sede La Serena": ["INACAP", "Sede La Serena"],
   };
 
   function nodeLabelHTML(data, variant) {
@@ -1000,12 +1005,14 @@
 
     if (labelNode) {
       const isModuleChild = variant.includes("module-child");
+      const longestWord = Math.max(1, ...labelText.split(/\s+/).map((word) => word.length));
+      const wordFit = bubbleSize * 0.84 / (longestWord * 0.66);
       const size = isModuleChild
-        ? clamp(bubbleSize * 0.11 * labelScale * labelLineScale, compact ? 6.2 : 8, compact ? 10.5 : 13)
+        ? Math.min(wordFit, clamp(bubbleSize * 0.105 * labelScale * labelLineScale, compact ? 6.2 : 8, compact ? 10.5 : 13))
         : clamp(bubbleSize * (compact ? 0.125 : 0.14) * labelScale * labelLineScale, compact ? 8.4 : 11, compact ? 14 : 18);
       labelNode.style.fontSize = `${size}px`;
       labelNode.style.lineHeight = labelLineCount > 2 ? "0.94" : "1.02";
-      labelNode.style.maxWidth = `${clamp(bubbleSize * (isModuleChild ? 0.86 : compact ? 0.8 : 0.68), isModuleChild ? 44 : 72, isModuleChild ? 128 : 180)}px`;
+      labelNode.style.maxWidth = isModuleChild ? "100%" : `${clamp(bubbleSize * (compact ? 0.8 : 0.68), 72, 180)}px`;
     }
 
     if (microNode) {
@@ -1183,6 +1190,8 @@
 
       const parentBubble = createBubble(parent, "primary");
       parentBubble.classList.add("module-parent");
+      const parentMicro = parentBubble.querySelector(".micro");
+      if (parentMicro) parentMicro.textContent = `${children.length} ${children.length === 1 ? "elemento" : "elementos"}`;
       scene.appendChild(parentBubble);
 
       const created = [parentBubble];
