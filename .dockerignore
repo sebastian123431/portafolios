@@ -9,6 +9,7 @@ env
 .env
 staticfiles
 certificados
+cv
 .DS_Store
 Thumbs.db
 *.log

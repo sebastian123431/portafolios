@@ -85,7 +85,11 @@ def index(request):
         "tagline": "Comprender el problema es tan importante como desarrollar la solución.",
         "site_css_src": versioned_static("portafoliosapp/css/style.css"),
         "site_js_src": versioned_static("portafoliosapp/js/main.js"),
-        "summary": "Diseño y desarrollo soluciones para operaciones reales, conectando software, datos e infraestructura. Mi experiencia abarca sistemas empresariales, automatización, integración y análisis de información; en proyectos personales exploro nuevas tecnologías.",
+        "summary": (
+            "Desarrollo aplicaciones web, móviles y de escritorio e integro datos y automatización. "
+            "Trabajo con autonomía y pruebo las soluciones con quienes las usan. "
+            "Con ControlBins digitalicé el seguimiento del 100 % de los bins de una operación exportadora."
+        ),
         "contact": {
             "email": encrypted_email,
             "phone": encrypted_phone,
