@@ -44,3 +44,6 @@ ehthumbs.db
 
 # Copia original privada; no forma parte de la aplicacion integrada
 proyectos/agilizacion_contrato-main/
+
+# Certificados originales con datos personales
+/certificados/

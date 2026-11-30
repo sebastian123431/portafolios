@@ -750,7 +750,7 @@ def index(request):
                     "issuer": "Instituto Profesional INACAP",
                     "date": "08 de abril de 2025",
                     "evidence": {
-                        "src": f"{certificate_assets}/titulo-ingeniero-informatica.png",
+                        "src": f"{certificate_assets}/titulo-ingeniero-informatica.webp",
                         "alt": "Certificado de título de Ingeniero en Informática",
                         "caption": "Título profesional de Ingeniero en Informática, INACAP.",
                     },
@@ -774,7 +774,7 @@ def index(request):
                     "issuer": "Instituto Profesional INACAP",
                     "date": "04 de septiembre de 2025",
                     "evidence": {
-                        "src": f"{certificate_assets}/cert-fullstack.png",
+                        "src": f"{certificate_assets}/cert-fullstack.webp",
                         "alt": "Certificado en Desarrollador Full Stack",
                         "caption": "Certificado en Desarrollador Full Stack, 162 horas.",
                     },
@@ -798,7 +798,7 @@ def index(request):
                     "issuer": "Instituto Profesional INACAP",
                     "date": "04 de septiembre de 2025",
                     "evidence": {
-                        "src": f"{certificate_assets}/cert-soporte-computacional.png",
+                        "src": f"{certificate_assets}/cert-soporte-computacional.webp",
                         "alt": "Certificado en Soporte Computacional",
                         "caption": "Certificado en Soporte Computacional, 126 horas.",
                     },
@@ -822,7 +822,7 @@ def index(request):
                     "issuer": "Instituto Profesional INACAP",
                     "date": "04 de septiembre de 2025",
                     "evidence": {
-                        "src": f"{certificate_assets}/cert-arquitectura-cloud.png",
+                        "src": f"{certificate_assets}/cert-arquitectura-cloud.webp",
                         "alt": "Certificado en Arquitectura Cloud",
                         "caption": "Certificado en Arquitectura Cloud, 198 horas.",
                     },
@@ -836,6 +836,48 @@ def index(request):
                             ],
                         }
                     ],
+                },
+                {
+                    "label": "Diseño y Gestión de Base de Datos",
+                    "icon": "bi-database",
+                    "kind": "certificate",
+                    "badge": "126 horas",
+                    "text": "Formación en diseño de bases de datos y organización de la información.",
+                    "issuer": "Instituto Profesional INACAP",
+                    "date": "30 de noviembre de 2026",
+                    "evidence": {
+                        "src": f"{certificate_assets}/cert-diseno-gestion-base-datos.webp",
+                        "alt": "Certificado en Diseño y Gestión de Base de Datos",
+                        "caption": "Certificado en Diseño y Gestión de Base de Datos, 126 horas.",
+                    },
+                },
+                {
+                    "label": "Diseño Ágil de Sistemas",
+                    "icon": "bi-diagram-3",
+                    "kind": "certificate",
+                    "badge": "126 horas",
+                    "text": "Certificación INACAP que combina desarrollo ágil con diseño de sistemas.",
+                    "issuer": "Instituto Profesional INACAP",
+                    "date": "30 de noviembre de 2026",
+                    "evidence": {
+                        "src": f"{certificate_assets}/cert-diseno-agil-sistemas.webp",
+                        "alt": "Certificado en Diseño Ágil de Sistemas",
+                        "caption": "Certificado en Diseño Ágil de Sistemas, 126 horas.",
+                    },
+                },
+                {
+                    "label": "Innovación y Emprendimiento",
+                    "icon": "bi-lightbulb",
+                    "kind": "certificate",
+                    "badge": "216 horas",
+                    "text": "Formación en innovación y desarrollo de iniciativas de emprendimiento.",
+                    "issuer": "Instituto Profesional INACAP",
+                    "date": "30 de noviembre de 2026",
+                    "evidence": {
+                        "src": f"{certificate_assets}/cert-innovacion-emprendimiento.webp",
+                        "alt": "Certificado en Innovación y Emprendimiento",
+                        "caption": "Certificado en Innovación y Emprendimiento, 216 horas.",
+                    },
                 },
                 {
                     "label": "CCNAv7: Introduction to Networks",
@@ -877,7 +919,7 @@ def index(request):
                     "issuer": "Google / Coursera",
                     "date": "15 de agosto de 2026",
                     "evidence": {
-                        "src": f"{certificate_assets}/cert-google-ai-essentials.png",
+                        "src": f"{certificate_assets}/cert-google-ai-essentials.webp",
                         "alt": "Certificado Google AI Essentials",
                         "caption": "Google AI Essentials, programa de 5 cursos.",
                     },

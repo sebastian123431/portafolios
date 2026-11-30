@@ -8,6 +8,7 @@ venv
 env
 .env
 staticfiles
+certificados
 .DS_Store
 Thumbs.db
 *.log

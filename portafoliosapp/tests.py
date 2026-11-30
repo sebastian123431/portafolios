@@ -190,13 +190,20 @@ class PortfolioViewTests(TestCase):
         education = next(node for node in bubbles if node["id"] == "education")
         credentials = [node for node in education["children"] if node.get("kind") in {"certificate", "degree"}]
 
-        self.assertGreaterEqual(len(credentials), 6)
+        expected_labels = {
+            "Diseño y Gestión de Base de Datos",
+            "Diseño Ágil de Sistemas",
+            "Innovación y Emprendimiento",
+        }
+        self.assertLessEqual(expected_labels, {credential["label"] for credential in credentials})
         for credential in credentials:
             self.assertIn("issuer", credential)
             self.assertIn("date", credential)
             self.assertIn("evidence", credential)
-            self.assertIn("/static/portafoliosapp/images/certificates/", credential["evidence"]["src"])
-            self.assertTrue(credential.get("sections"))
+            evidence_url = credential["evidence"]["src"]
+            self.assertIn("/static/portafoliosapp/images/certificates/", evidence_url)
+            self.assertTrue((settings.BASE_DIR / evidence_url.lstrip("/")).is_file(), msg=evidence_url)
+            self.assertTrue(credential.get("text"))
 
     def test_route_requests_location_only_from_education_action(self):
         response = self.client.get("/")
