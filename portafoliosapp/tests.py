@@ -389,6 +389,17 @@ class PortfolioViewTests(TestCase):
         self.assertNotIn("clientflow", ids)
         self.assertContains(response, "Comprender el problema es tan importante como desarrollar la solución.")
 
+    def test_sprite_studio_personal_case(self):
+        response = self.client.get("/")
+        bubbles = json.loads(response.context["bubbles_json"])
+        projects = next(n for n in bubbles if n["id"] == "projects")
+        sprite = next(n for n in projects["children"] if n.get("id") == "motor-personajes")
+        self.assertIn("Proyecto personal", sprite["badge"])
+        self.assertGreaterEqual(len(sprite["sections"]), 7)
+        self.assertIn("sprite-studio-demo.html", sprite["demoUrl"])
+        self.assertTrue((settings.BASE_DIR / "static/portafoliosapp/docs/sprite-studio.html").is_file())
+        self.assertTrue((settings.BASE_DIR / "static/portafoliosapp/docs/sprite-studio-demo.html").is_file())
+
     def test_editorial_redesign_preserves_cv_and_navigation(self):
         response = self.client.get("/")
         self.assertContains(response, 'class="secondary-action cv-entry"')

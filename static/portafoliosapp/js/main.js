@@ -1857,7 +1857,7 @@
       )
       .join("");
     const leafDescription = data.text || data.description;
-    const valueHTML = leafDescription && !items.length
+    const valueHTML = leafDescription && !items.length && (!data.content || data.content.trim() !== leafDescription.trim()) && !data.demoUrl
       ? `<section class="detail-description"><div class="detail-section-heading"><i class="bi bi-info-circle" aria-hidden="true"></i> DETALLE DEL NODO</div><p class="detail-copy detail-value">${escapeHTML(leafDescription)}</p></section>`
       : "";
     const detailsHTML = Array.isArray(data.details) && data.details.length
@@ -1991,6 +1991,7 @@
         </div>
       </div>
       ${data.content ? `<p class="detail-copy">${escapeHTML(data.content)}</p>` : ""}
+      ${data.demoUrl ? `<section class="sprite-demo-panel" aria-label="Demostración del motor de personajes"><div class="detail-section-heading"><i class="bi bi-play-circle" aria-hidden="true"></i> DEMOSTRACIÓN INTERACTIVA</div><iframe title="Visualización de reconstrucción de un sprite" src="${escapeHTML(data.demoUrl)}" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe></section>` : ""}
       ${valueHTML}
       ${detailsHTML}
       ${renderCredentialMeta(data)}
