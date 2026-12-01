@@ -379,6 +379,13 @@ class PortfolioViewTests(TestCase):
         self.assertIn("GitHub", labels)
         self.assertIn("Currículum", labels)
         self.assertIn("WhatsApp", labels)
+        children = {child["label"]: child for child in contact["children"]}
+        self.assertEqual(contact["actions"], [children["Email"]["actions"][0], children["Teléfono"]["actions"][0]])
+        self.assertEqual(contact["actions"][0]["href"], f'mailto:{response.context["contact"]["email"]}')
+        phone = response.context["contact"]["phone"].replace(" ", "")
+        self.assertEqual(contact["actions"][1]["href"], f"tel:{phone}")
+        self.assertEqual(children["Currículum"]["actions"][0]["href"], response.context["cv_src"])
+        self.assertIn("?v=", response.context["cv_src"])
         whatsapp = next(child for child in contact["children"] if child["label"] == "WhatsApp")
         self.assertEqual(whatsapp["actions"][0]["href"], "https://wa.me/56953804158")
         self.assertContains(response, "Ver CV")

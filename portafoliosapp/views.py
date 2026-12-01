@@ -12,6 +12,12 @@ from django.views.decorators.http import require_POST
 
 from portafoliosapp.security import decrypt_value, encrypt_value
 
+CV_ASSET = "portafoliosapp/docs/cv-sebastian-espindola.pdf"
+CONTACT_EMAIL = "seba501090@gmail.com"
+CONTACT_PHONE = "+56 9 5380 4158"
+EMAIL_URL = f"mailto:{CONTACT_EMAIL}"
+PHONE_URL = f"tel:{CONTACT_PHONE.replace(' ', '')}"
+
 if not getattr(TemplateResponse, "_portfolio_context_compat", False):
     def _get_template_response_context(self):
         stored = self.__dict__.get("_portfolio_context")
@@ -72,10 +78,10 @@ def index(request):
     def controlbins_view(filename):
         return versioned_static(f"portafoliosapp/projects/controlbins/views/{filename}")
 
-    encrypted_email = encrypt_value("seba501090@gmail.com")
-    encrypted_phone = encrypt_value("+56 9 5380 4158")
     encrypted_linkedin = encrypt_value(linkedin_url)
     encrypted_github = encrypt_value(github_url)
+    email_action = {"label": CONTACT_EMAIL, "href": EMAIL_URL, "icon": "bi-envelope"}
+    phone_action = {"label": CONTACT_PHONE, "href": PHONE_URL, "icon": "bi-telephone"}
 
     context = {
         "name": "Sebastián Espíndola",
@@ -85,22 +91,21 @@ def index(request):
         "tagline": "Comprender el problema es tan importante como desarrollar la solución.",
         "site_css_src": versioned_static("portafoliosapp/css/style.css"),
         "site_js_src": versioned_static("portafoliosapp/js/main.js"),
+        "cv_src": versioned_static(CV_ASSET),
         "summary": (
             "Desarrollo aplicaciones web, móviles y de escritorio e integro datos y automatización. "
             "Trabajo con autonomía y pruebo las soluciones con quienes las usan. "
             "Con ControlBins digitalicé el seguimiento del 100 % de los bins de una operación exportadora."
         ),
         "contact": {
-            "email": encrypted_email,
-            "phone": encrypted_phone,
+            "email": CONTACT_EMAIL,
+            "phone": CONTACT_PHONE,
             "location": "Vicuña, Coquimbo, Chile",
             "linkedin": linkedin_url,
             "github": github_url,
             "linkedin_qr": linkedin_qr,
         },
         "contact_protected": {
-            "email": encrypted_email,
-            "phone": encrypted_phone,
             "linkedin": encrypted_linkedin,
             "github": encrypted_github,
         },
@@ -941,9 +946,10 @@ def index(request):
             "color": "#ffb020",
             "icon": "bi-send",
             "content": "Actualmente busco nuevas oportunidades en desarrollo de software, automatización de procesos y áreas afines.",
+            "actions": [email_action, phone_action],
             "children": [
-                {"label": "Email", "icon": "bi-envelope", "text": "Información protegida. Haz clic para revelar el correo.", "secret_value": encrypted_email, "secret_kind": "email", "href": "#"},
-                {"label": "Teléfono", "icon": "bi-telephone", "text": "Información protegida. Haz clic para revelar el teléfono.", "secret_value": encrypted_phone, "secret_kind": "phone", "href": "#"},
+                {"label": "Email", "icon": "bi-envelope", "text": "Escríbeme por correo electrónico.", "actions": [email_action]},
+                {"label": "Teléfono", "icon": "bi-telephone", "text": "Llámame para conversar sobre una oportunidad o un proyecto.", "actions": [phone_action]},
                 {"label": "Ubicación", "icon": "bi-geo-alt", "text": f'{context["contact"]["location"]}. Base actual en la Región de Coquimbo, con interés en oportunidades remotas, híbridas o presenciales según el proyecto.'},
                 {"label": "LinkedIn", "icon": "bi-linkedin", "text": "Perfil profesional para revisar trayectoria, contacto y actualizaciones laborales.", "href": linkedin_url, "secret_value": encrypted_linkedin, "secret_kind": "linkedin"},
                 {"label": "GitHub", "icon": "bi-github", "text": "Repositorio profesional para revisar proyectos, codigo y evolucion tecnica.", "href": github_url, "secret_value": encrypted_github, "secret_kind": "github"},
@@ -980,7 +986,7 @@ def index(request):
     contact = by_id["contact"]
     contact["content"] = "Oportunidades en desarrollo, análisis, integración, automatización, datos, soporte TI y áreas afines."
     next(child for child in contact["children"] if child["label"] == "Ubicación")["text"] = extra["location"]
-    extra["cvnode"]["actions"][0]["href"] = static("portafoliosapp/docs/cv-sebastian-espindola.pdf")
+    extra["cvnode"]["actions"][0]["href"] = context["cv_src"]
     contact["children"].extend([extra["wnode"], extra["cvnode"]])
 
     # Completar el contexto de las credenciales sin alterar las evidencias.
@@ -1025,6 +1031,9 @@ def bibliografia(request):
         "role": "Ingeniero en Informática | Desarrollo e integración de sistemas",
         "github_url": "https://github.com/sebastian123431",
         "linkedin_url": "https://linkedin.com/in/sebastian-espindola-46a521334",
+        "email_url": EMAIL_URL,
+        "phone_url": PHONE_URL,
+        "cv_src": versioned_static(CV_ASSET),
         "portrait_src": versioned_static("portafoliosapp/images/portrait/yo.png"),
         "portrait_webp_src": versioned_static("portafoliosapp/images/portrait/yo.webp"),
         "bio_css_src": versioned_static("portafoliosapp/DigitalPortrait/DigitalPortrait.css"),

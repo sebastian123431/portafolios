@@ -1526,7 +1526,7 @@
     if (!Array.isArray(data.actions) || !data.actions.length) return "";
 
     return `
-      <div class="detail-actions" aria-label="Acciones del proyecto">
+      <div class="detail-actions" aria-label="Acciones">
         ${data.actions.map((action) => {
           const label = escapeHTML(action.label || "Abrir");
           const icon = action.icon ? `<i class="bi ${escapeHTML(action.icon)}" aria-hidden="true"></i>` : "";
@@ -1548,11 +1548,14 @@
               </button>
             `;
           }
+          const href = action.href || "#";
+          const contactLink = /^(mailto|tel):/.test(href);
+          const openInNewTab = !contactLink && action.href && !href.startsWith("/");
           return `
-          <a class="detail-action" href="${escapeHTML(action.href || "#")}" ${action.href && !action.href.startsWith("/") ? 'target="_blank" rel="noopener"' : ""}>
+          <a class="detail-action" href="${escapeHTML(href)}"${openInNewTab ? ' target="_blank" rel="noopener"' : ""}>
             ${icon}
             ${label}
-            <span aria-hidden="true">&#8599;</span>
+            ${contactLink ? "" : '<span aria-hidden="true">&#8599;</span>'}
           </a>
         `;
         }).join("")}
