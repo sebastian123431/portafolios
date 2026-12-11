@@ -160,6 +160,8 @@
     "Asistente de Informática (Desarrollo de Software)": ["Asistente de", "Informática"],
     "Proyectos y mejoras de sistemas": ["Proyectos y", "mejoras 2026"],
     "Actualización de sistema": ["Actualización", "de sistema"],
+    "Auditoría de datos": ["Auditoría", "de datos"],
+    "Continuidad operativa": ["Continuidad", "operativa"],
     "Desarrollador Full Stack": ["Desarrollador", "Full Stack"],
     "Soporte Computacional": ["Soporte", "Computacional"],
     "CCNAv7: Introduction to Networks": ["CCNAv7:", "Introduction", "to Networks"],
@@ -528,7 +530,7 @@
     if(meta){
       meta.style.setProperty("font-size",Math.min(11,Math.max(8,s*.073))+"px","important");
       if(!isParent){
-        const aliases={"Contrato por obra o faena · 2026":"2026","Trabajo de temporada · 2023–2025":"2023–2025","Caso de estudio · Seguridad":"Seguridad","Caso de estudio · Producción":"Producción","Validado en desarrollo":"En validación"};
+        const aliases={"Contrato por obra o faena · 2026":"2026","Trabajo de temporada · 2023–2025":"2023–2025","Caso de estudio · Seguridad":"Seguridad","Caso de estudio · Producción":"Producción","Validado en desarrollo":"En validación","Experiencia empresarial":"Empresarial","Soporte e infraestructura":"Infraestructura"};
         const original=data.level||data.badge||"";
         meta.textContent=aliases[original]||original;
         meta.title=original;

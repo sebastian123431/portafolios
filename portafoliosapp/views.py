@@ -674,6 +674,86 @@ def index(request):
         "tags": ["C#", "WinForms", ".NET", "Django", "Channels", "WebSockets", "ASGI", "HMAC-SHA256"],
     }
 
+    auditoria_datos_case = {
+        "id": "auditoria-datos",
+        "label": "Auditoría de datos",
+        "icon": "bi-database-check",
+        "kind": "case",
+        "badge": "Experiencia empresarial",
+        "content": (
+            "Auditoría y corrección de inconsistencias en registros operacionales "
+            "para preparar la carga de información histórica separada por año."
+        ),
+        "text": "Análisis SQL/T-SQL de inconsistencias, validación de duplicados y conciliación de registros históricos.",
+        "sections": [
+            {
+                "heading": "Trabajo realizado",
+                "icon": "bi-search",
+                "items": [
+                    "Audité inconsistencias en los datos de los registros para la carga de información histórica.",
+                    "Ejecuté consultas SQL/T-SQL en SQL Server para detectar anomalías y registros duplicados o inconsistentes.",
+                    "Validé reglas de negocio, conciliación de registros y respaldos previos antes de aplicar correcciones.",
+                ],
+            },
+            {
+                "heading": "Aporte operativo",
+                "icon": "bi-shield-check",
+                "items": [
+                    "Conservación ordenada de datos históricos separados por año y reportes confiables en Excel y panel web.",
+                ],
+            },
+        ],
+        "architecture": [
+            "SQL Server / T-SQL",
+            "Detección de duplicados",
+            "Validación de consistencia",
+            "Históricos por año",
+        ],
+        "note": "Por confidencialidad, no se publican cifras reales, clientes, productores ni registros de la empresa.",
+        "tags": ["SQL/T-SQL", "SQL Server", "Calidad de datos", "Auditoría", "Históricos", "Excel"],
+        "actions": [],
+    }
+
+    continuidad_operativa_case = {
+        "id": "continuidad-operativa",
+        "label": "Continuidad operativa",
+        "icon": "bi-router",
+        "kind": "case",
+        "badge": "Soporte e infraestructura",
+        "content": (
+            "Diagnóstico de conectividad, soporte técnico integral y respaldos periódicos "
+            "para mantener la continuidad diaria de equipos, redes y servicios internos."
+        ),
+        "text": "Soporte de notebooks, particiones, redes LAN/VPN, diagnóstico de bloqueos de firewall e impresoras Zebra y Xerox.",
+        "sections": [
+            {
+                "heading": "Soporte y conectividad",
+                "icon": "bi-tools",
+                "items": [
+                    "Soporte a notebooks, particiones e instalación de software corporativo.",
+                    "Diagnóstico de redes TCP/IP, LAN, VPN y resolución de bloqueos de firewall.",
+                    "Atención técnica y conectividad de impresoras Zebra y Xerox en operación.",
+                ],
+            },
+            {
+                "heading": "Continuidad y respaldo",
+                "icon": "bi-hdd-stack",
+                "items": [
+                    "Respaldos semanales de base de datos y alertas ante fallas de sincronización.",
+                    "Documentación operativa mediante manuales de usuario y bitácora técnica diaria.",
+                ],
+            },
+        ],
+        "architecture": [
+            "Redes TCP/IP · LAN · VPN",
+            "Diagnóstico de firewall",
+            "Impresoras Zebra y Xerox",
+            "Respaldos semanales",
+        ],
+        "tags": ["TCP/IP", "LAN", "VPN", "Firewall", "Zebra / Xerox", "Windows Server", "Ubuntu"],
+        "actions": [],
+    }
+
     certificate_assets = "/static/portafoliosapp/images/certificates"
 
     education_children = [
@@ -784,11 +864,13 @@ def index(request):
             "label": "Proyectos",
             "color": "#39ff14",
             "icon": "bi-rocket-takeoff",
-            "content": "Casos reales verificados en seguridad de aplicaciones, trazabilidad offline-first e integración en tiempo real.",
+            "content": "Cinco proyectos y experiencias reales en seguridad de aplicaciones, trazabilidad, actualización de sistemas, auditoría de datos y continuidad operativa.",
             "children": [
                 seguridad_case,
                 controlbins_case,
                 etiquetador_case,
+                auditoria_datos_case,
+                continuidad_operativa_case,
             ],
         },
         {

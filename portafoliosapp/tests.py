@@ -72,7 +72,16 @@ class PortfolioViewTests(TestCase):
         projects = next(node for node in bubbles if node["id"] == "projects")
         ids = [child["id"] for child in projects["children"]]
 
-        self.assertEqual(ids, ["seguridad-aplicaciones", "controlbins-case", "etiquetado-tiempo-real"])
+        self.assertEqual(
+            ids,
+            [
+                "seguridad-aplicaciones",
+                "controlbins-case",
+                "etiquetado-tiempo-real",
+                "auditoria-datos",
+                "continuidad-operativa",
+            ],
+        )
 
         seguridad = projects["children"][0]
         self.assertEqual(seguridad["actions"][0]["type"], "case-study")
