@@ -159,7 +159,7 @@
     "Arquitectura Cloud": ["Arquitectura", "Cloud"],
     "Asistente de Informática (Desarrollo de Software)": ["Asistente de", "Informática"],
     "Proyectos y mejoras de sistemas": ["Proyectos y", "mejoras 2026"],
-    "Etiquetador C# y portal Django": ["Etiquetador C#", "y portal Django"],
+    "Actualización de sistema": ["Actualización", "de sistema"],
     "Desarrollador Full Stack": ["Desarrollador", "Full Stack"],
     "Soporte Computacional": ["Soporte", "Computacional"],
     "CCNAv7: Introduction to Networks": ["CCNAv7:", "Introduction", "to Networks"],

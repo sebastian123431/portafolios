@@ -628,10 +628,10 @@ def index(request):
 
     etiquetador_case = {
         "id": "etiquetado-tiempo-real",
-        "label": "Etiquetador C# y portal Django",
+        "label": "Actualización de sistema",
         "icon": "bi-pc-display-horizontal",
         "kind": "case",
-        "badge": "Validado en desarrollo",
+        "badge": "Caso de estudio · Producción",
         "content": (
             "Reconstrucción de una aplicación de escritorio en C# WinForms para generar etiquetas, "
             "integrada a un portal y API Django con sincronización en tiempo real mediante REST y WebSockets."

@@ -85,6 +85,8 @@ class PortfolioViewTests(TestCase):
         self.assertEqual(len(controlbins["case_study"]["screens"]), 13)
 
         etiquetador = projects["children"][2]
+        self.assertEqual(etiquetador["label"], "Actualización de sistema")
+        self.assertEqual(etiquetador["badge"], "Caso de estudio · Producción")
         self.assertIn("C# WinForms", etiquetador["content"])
         self.assertEqual(etiquetador["actions"][0]["href"], reverse("seguridad_aplicaciones_study"))
 
