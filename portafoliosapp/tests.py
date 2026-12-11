@@ -17,8 +17,6 @@ class PortfolioViewTests(TestCase):
         "Falta el PNG del retrato",
         "Cargando proyecto",
         'src="about:blank"',
-        "Contratos Ágiles",
-        "Villa del Chef",
         "Motor de personajes",
         "Sprite Studio",
         "100 usuarios concurrentes",
@@ -80,6 +78,8 @@ class PortfolioViewTests(TestCase):
                 "etiquetado-tiempo-real",
                 "auditoria-datos",
                 "continuidad-operativa",
+                "contratos-agiles",
+                "villa-del-chef",
             ],
         )
 
@@ -98,6 +98,15 @@ class PortfolioViewTests(TestCase):
         self.assertEqual(etiquetador["badge"], "Caso de estudio · Producción")
         self.assertIn("C# WinForms", etiquetador["content"])
         self.assertEqual(etiquetador["actions"][0]["href"], reverse("seguridad_aplicaciones_study"))
+
+        contratos = projects["children"][5]
+        self.assertEqual(contratos["label"], "Contratos Ágiles")
+        self.assertIn("no fue implementado en producción por falta de tiempo y gestión", contratos["content"].lower())
+        self.assertEqual(contratos["actions"][0]["href"], reverse("contratos_agiles:login"))
+
+        hobby = projects["children"][6]
+        self.assertEqual(hobby["label"], "Villa del Chef")
+        self.assertIn("Hobby", hobby["badge"])
 
     def test_controlbins_dedicated_study_view_and_assets(self):
         response = self.client.get(reverse("controlbins_study"))

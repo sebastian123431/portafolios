@@ -754,6 +754,120 @@ def index(request):
         "actions": [],
     }
 
+    contratos_agiles_case = {
+        "id": "contratos-agiles",
+        "label": "Contratos Ágiles",
+        "icon": "bi-file-earmark-text",
+        "kind": "case",
+        "badge": "Caso de estudio · No implementado",
+        "content": (
+            "Caso de estudio web en Django orientado a digitalizar y automatizar la generación "
+            "de contratos laborales y la gestión de trabajadores temporales. No fue implementado "
+            "en producción por falta de tiempo y gestión."
+        ),
+        "text": "Caso de estudio en Django, JavaScript, HTML5 y CSS3. No implementado en producción por falta de tiempo y gestión.",
+        "minuta": {
+            "title": "Alcance del caso de estudio",
+            "summary": (
+                "Prototipo funcional desarrollado en equipo como proyecto de título para centralizar "
+                "trabajadores, plantillas contractuales y procesos administrativos."
+            ),
+            "points": [
+                "Aplicación web Django con módulos de trabajadores, cargos, plantillas de contrato, asistencia y reportes.",
+                "Validado a nivel funcional como caso de estudio; no se llevó a producción por falta de tiempo y gestión.",
+                "Permite navegar una demostración interactiva de los flujos construidos.",
+            ],
+            "outcome": "Se presenta con total transparencia como caso de estudio funcional no desplegado en producción.",
+        },
+        "sections": [
+            {
+                "heading": "Estado y transparencia",
+                "icon": "bi-info-circle",
+                "items": [
+                    "Desarrollado como caso de estudio y proyecto de título; no fue implementado en producción por falta de tiempo y gestión.",
+                    "Se conserva en el portafolio como referencia técnica de arquitectura web, modelamiento de datos y automatización documental.",
+                ],
+            },
+            {
+                "heading": "Qué construí y validé",
+                "icon": "bi-diagram-3",
+                "items": [
+                    "Participación en desarrollo backend y frontend con Python, Django, JavaScript, HTML5, CSS3 y base de datos relacional.",
+                    "Módulos de gestión de trabajadores, cargos, plantillas contractuales, asistencia y reportes.",
+                    "Pruebas funcionales y revisión de flujos administrativos.",
+                ],
+            },
+        ],
+        "architecture": [
+            "Python / Django",
+            "JavaScript · HTML5 · CSS3",
+            "Base de datos relacional",
+            "Automatización documental",
+        ],
+        "note": "Caso de estudio funcional no implementado en producción por falta de tiempo y gestión.",
+        "actions": [
+            {
+                "label": "Abrir demo de caso de estudio",
+                "type": "case-study",
+                "href": reverse("contratos_agiles:login"),
+                "title": "Contratos Ágiles",
+                "icon": "bi-window-fullscreen",
+            },
+        ],
+        "tags": ["Caso de estudio", "Django", "JavaScript", "HTML5", "CSS3", "Base de datos relacional"],
+    }
+
+    villa_del_chef_case = {
+        "id": "villa-del-chef",
+        "label": "Villa del Chef",
+        "icon": "bi-controller",
+        "kind": "case",
+        "badge": "Hobby · Prototipo personal",
+        "content": (
+            "Proyecto de hobby que unifica un prototipo personal de videojuego 2D en C# con una herramienta "
+            "propia en Python para experimentar con recursos gráficos y ciclos de animación de personajes."
+        ),
+        "text": "Hobby personal: prototipo 2D en C# y herramienta en Python para automatizar sprites y animaciones.",
+        "sections": [
+            {
+                "heading": "Prototipo 2D (Hobby)",
+                "icon": "bi-controller",
+                "items": [
+                    "Prototipo personal de videojuego 2D desarrollado en C# con desplazamiento por mapa, interfaz interactiva y mecánicas en exploración.",
+                    "Proyecto recreativo en pausa/iteración personal, sin carácter comercial ni productivo.",
+                ],
+            },
+            {
+                "heading": "Herramienta de personajes y sprites",
+                "icon": "bi-person-bounding-box",
+                "items": [
+                    "Herramienta experimental en Python creada a partir del mismo hobby para procesar hojas de sprites propias y explorar reutilización de ciclos de animación entre personajes.",
+                    "Resultados parciales orientados a aprendizaje personal y automatización de recursos gráficos.",
+                ],
+            },
+        ],
+        "architecture": [
+            "C# (prototipo 2D)",
+            "Python (herramienta de sprites)",
+            "Pruebas con Pytest",
+            "Repositorios en GitHub",
+        ],
+        "note": "Proyecto personal de hobby con resultados parciales; no se presenta como software en producción.",
+        "actions": [
+            {
+                "label": "Repositorio Villa del Chef",
+                "href": "https://github.com/sebastian123431/villa-del-chef",
+                "icon": "bi-github",
+            },
+            {
+                "label": "Repositorio herramienta de personajes",
+                "href": "https://github.com/sebastian123431/creador-de-personajes-en-si",
+                "icon": "bi-github",
+            },
+        ],
+        "tags": ["Hobby", "C#", "Python", "Pytest", "Prototipado"],
+    }
+
     certificate_assets = "/static/portafoliosapp/images/certificates"
 
     education_children = [
@@ -864,13 +978,15 @@ def index(request):
             "label": "Proyectos",
             "color": "#39ff14",
             "icon": "bi-rocket-takeoff",
-            "content": "Cinco proyectos y experiencias reales en seguridad de aplicaciones, trazabilidad, actualización de sistemas, auditoría de datos y continuidad operativa.",
+            "content": "Siete proyectos y experiencias: seguridad de aplicaciones, ControlBins, actualización de sistemas, auditoría de datos, continuidad operativa, un caso de estudio no implementado y un proyecto de hobby.",
             "children": [
                 seguridad_case,
                 controlbins_case,
                 etiquetador_case,
                 auditoria_datos_case,
                 continuidad_operativa_case,
+                contratos_agiles_case,
+                villa_del_chef_case,
             ],
         },
         {
