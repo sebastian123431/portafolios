@@ -58,6 +58,8 @@ class PortfolioViewTests(TestCase):
         self.assertContains(response, "Explorar proyectos")
         self.assertContains(response, "Caso de seguridad")
         self.assertContains(response, "Ver ControlBins")
+        self.assertContains(response, "Ver CV (PDF)")
+        self.assertContains(response, "cv-sebastian-espindola.pdf")
         self.assertNotContains(response, "CV Desarrollo (PDF)")
         self.assertNotContains(response, "CV Seguridad (PDF)")
         self.assertNotContains(response, "I+D")
@@ -163,6 +165,8 @@ class PortfolioViewTests(TestCase):
             "bot-requests-demo-poster.png",
             "manuales de usuario",
             "bitácora técnica diaria",
+            "Ver CV (PDF)",
+            "cv-sebastian-espindola.pdf",
         ]:
             self.assertIn(expected, html)
 
@@ -250,8 +254,13 @@ class PortfolioViewTests(TestCase):
         self.assertContains(response, "https://github.com/sebastian123431")
         self.assertIn("GitHub", children)
         self.assertIn("WhatsApp", children)
-        self.assertNotIn("Currículum", children)
+        self.assertIn("Currículum", children)
         self.assertEqual(children["WhatsApp"]["actions"][0]["href"], "https://wa.me/56953804158")
+        self.assertEqual(children["Currículum"]["actions"][0]["href"], response.context["cv_src"])
+        self.assertIn("?v=", response.context["cv_src"])
+        cv_file = settings.BASE_DIR / "static/portafoliosapp/docs/cv-sebastian-espindola.pdf"
+        self.assertTrue(cv_file.is_file())
+        self.assertTrue(cv_file.read_bytes().startswith(b"%PDF-"))
 
     def test_bibliography_page_has_portrait_timeline_certificates_and_ai_disclosure(self):
         response = self.client.get("/bibliografia/")
@@ -274,6 +283,8 @@ class PortfolioViewTests(TestCase):
             "Diseño y Gestión de Base de Datos",
             "Diseño Ágil de Sistemas",
             "Innovación y Emprendimiento",
+            "Ver CV (PDF)",
+            "cv-sebastian-espindola.pdf",
             "data-protected-portrait",
         ]:
             self.assertIn(expected, html)
@@ -337,20 +348,14 @@ class PortfolioViewTests(TestCase):
             base_dir / "proyectos/controlbins/index.html",
             base_dir / "proyectos/seguridad-aplicaciones/index.html",
         ]
-        pending_user_cvs = {
-            "cv-sebastian-espindola-desarrollo.pdf",
-            "cv-sebastian-espindola-seguridad.pdf",
-        }
         for page in pages:
             html = page.read_text(encoding="utf-8")
-            for match in re.finditer(r'(?:href|src|srcset)="([^"]+)"', html):
+            for match in re.finditer(r'(?:href|src|srcset|poster)="([^"]+)"', html):
                 url = match.group(1)
                 if url.startswith(("http://", "https://", "mailto:", "tel:", "#", "data:")):
                     continue
                 clean = url.split("?")[0].split("#")[0]
                 if not clean:
-                    continue
-                if Path(clean).name in pending_user_cvs:
                     continue
                 target = (page.parent / clean).resolve()
                 if target.is_dir():

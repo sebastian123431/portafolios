@@ -12,8 +12,7 @@ from django.views.decorators.http import require_POST
 
 from portafoliosapp.security import decrypt_value, encrypt_value
 
-CV_DEV_ASSET = "portafoliosapp/docs/cv-sebastian-espindola-desarrollo.pdf"
-CV_SEC_ASSET = "portafoliosapp/docs/cv-sebastian-espindola-seguridad.pdf"
+CV_ASSET = "portafoliosapp/docs/cv-sebastian-espindola.pdf"
 CONTACT_EMAIL = "seba501090@gmail.com"
 CONTACT_PHONE = "+56 9 5380 4158"
 EMAIL_URL = f"mailto:{CONTACT_EMAIL}"
@@ -380,8 +379,7 @@ def index(request):
     campus_map = f"https://www.google.com/maps?q={quote_plus(campus_query)}&output=embed"
     campus_link = f"https://www.google.com/maps/search/?api=1&query={quote_plus(campus_query)}"
     controlbins_logo = versioned_static("portafoliosapp/images/controlbins-logo.png")
-    cv_dev_src = versioned_static(CV_DEV_ASSET)
-    cv_sec_src = versioned_static(CV_SEC_ASSET)
+    cv_src = versioned_static(CV_ASSET)
 
     def controlbins_view(filename):
         return versioned_static(f"portafoliosapp/projects/controlbins/views/{filename}")
@@ -401,9 +399,7 @@ def index(request):
         "tagline": "Definir los riesgos reales, decidir las defensas y validar cada cambio con pruebas.",
         "site_css_src": versioned_static("portafoliosapp/css/style.css"),
         "site_js_src": versioned_static("portafoliosapp/js/main.js"),
-        "cv_src": cv_dev_src,
-        "cv_dev_src": cv_dev_src,
-        "cv_sec_src": cv_sec_src,
+        "cv_src": cv_src,
         "summary": (
             "Desarrollo e integro aplicaciones web, móviles y de escritorio con foco en seguridad de aplicaciones. "
             "Con ControlBins logré el 100 % del control de bins en producción; en 2026 definí requisitos y validé "
@@ -1233,6 +1229,19 @@ def index(request):
                 {"label": "LinkedIn", "icon": "bi-linkedin", "text": "Perfil profesional con experiencia, estudios y contacto.", "href": linkedin_url, "secret_value": encrypted_linkedin, "secret_kind": "linkedin"},
                 {"label": "GitHub", "icon": "bi-github", "text": "Repositorios públicos y código de proyectos.", "href": github_url, "secret_value": encrypted_github, "secret_kind": "github"},
                 {"label": "WhatsApp", "icon": "bi-whatsapp", "text": "Contacto directo por WhatsApp.", "actions": [{"label": "Abrir WhatsApp", "href": "https://wa.me/56953804158", "icon": "bi-whatsapp"}]},
+                {
+                    "label": "Currículum",
+                    "icon": "bi-file-earmark-person",
+                    "text": "Currículum profesional unificado en formato PDF (Desarrollo de software y Seguridad de aplicaciones).",
+                    "actions": [
+                        {
+                            "label": "Ver CV (PDF)",
+                            "subtitle": "Currículum unificado · Desarrollo y Seguridad · PDF",
+                            "href": cv_src,
+                            "icon": "bi-file-earmark-pdf",
+                        },
+                    ],
+                },
             ],
         },
         {
@@ -1256,9 +1265,8 @@ def index(request):
 
 
 def bibliografia(request):
-    """Render the biography/bibliography page with the portrait, timeline, certificates, and AI transparency."""
-    cv_dev_src = versioned_static(CV_DEV_ASSET)
-    cv_sec_src = versioned_static(CV_SEC_ASSET)
+    """Render the biography/bibliography page with the portrait, timeline, and certificates."""
+    cv_src = versioned_static(CV_ASSET)
     context = {
         "name": "Sebastián Espíndola",
         "role": "Ingeniero en Informática | Desarrollo e integración de sistemas y seguridad de aplicaciones",
@@ -1266,9 +1274,7 @@ def bibliografia(request):
         "linkedin_url": "https://linkedin.com/in/sebastian-espindola-46a521334",
         "email_url": EMAIL_URL,
         "phone_url": PHONE_URL,
-        "cv_src": cv_dev_src,
-        "cv_dev_src": cv_dev_src,
-        "cv_sec_src": cv_sec_src,
+        "cv_src": cv_src,
         "portrait_src": versioned_static("portafoliosapp/images/portrait/yo.png"),
         "portrait_webp_src": versioned_static("portafoliosapp/images/portrait/yo.webp"),
         "bio_css_src": versioned_static("portafoliosapp/DigitalPortrait/DigitalPortrait.css"),
@@ -1281,13 +1287,11 @@ def bibliografia(request):
 
 def seguridad_aplicaciones_study(request):
     """Render the dedicated Application Security case study page."""
-    cv_dev_src = versioned_static(CV_DEV_ASSET)
-    cv_sec_src = versioned_static(CV_SEC_ASSET)
+    cv_src = versioned_static(CV_ASSET)
     context = {
         "title": "Seguridad de Aplicaciones · Caso de Estudio — Sebastián Espíndola",
         "name": "Sebastián Espíndola",
-        "cv_dev_src": cv_dev_src,
-        "cv_sec_src": cv_sec_src,
+        "cv_src": cv_src,
         "bot_demo_video_src": versioned_static("portafoliosapp/images/security/bot-requests-demo.mp4"),
         "bot_demo_poster_src": versioned_static("portafoliosapp/images/security/bot-requests-demo-poster.png"),
         "bot_demo_video_src": versioned_static("portafoliosapp/images/security/bot-requests-demo.mp4"),
