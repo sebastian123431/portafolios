@@ -7,7 +7,7 @@
   <meta name="description" content="{{ role }}. {{ title }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sebastián Espíndola | Ingeniero en Informática">
-  <meta property="og:description" content="Diseño y desarrollo soluciones para operaciones reales, conectando software, datos e infraestructura. Mi experiencia abarca sistemas empresariales, automatización, integración y análisis de información; en proyectos personales exploro nuevas tecnologías.">
+  <meta property="og:description" content="Desarrollo de software, seguridad de aplicaciones, monitoreo, integración y continuidad operativa.">
   <meta property="og:url" content="https://sebastian123431.github.io/portafolios/">
   <title>Portafolio - {{ name }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
@@ -56,12 +56,13 @@
             <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
           </button>
           <a class="secondary-action" href="{% url 'controlbins_study' %}">Ver ControlBins</a>
+          <a class="secondary-action" href="{% static 'portafoliosapp/docs/seguridad-aplicaciones.html' %}"><i class="bi bi-shield-check" aria-hidden="true"></i> Seguridad de aplicaciones</a>
           <a class="secondary-action" href="{% url 'bibliografia' %}">Conocer mi perfil</a>
-          <a class="secondary-action cv-entry" href="{{ cv_src }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver CV (PDF) <i class="bi bi-arrow-up-right cv-arrow" aria-hidden="true"></i></a>
+          <a class="secondary-action cv-entry" href="{{ cv_src }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver CV anterior (PDF) <i class="bi bi-arrow-up-right cv-arrow" aria-hidden="true"></i></a>
         </div>
 
         <div class="project-proof" aria-label="Resultados destacados">
-          <div><strong>7</strong><span>Proyectos y experiencias</span></div>
+          <div><strong>8</strong><span>Proyectos y experiencias</span></div>
           <div><strong>954 h</strong><span>Certificados INACAP</span></div>
           <div><strong>I+D</strong><span>Prototipos personales</span></div>
         </div>
@@ -71,7 +72,7 @@
       </main>
 
       <div class="status-panel status-left" aria-hidden="true">
-        <span>DESARROLLO · DATOS · INTEGRACIÓN</span>
+        <span>DESARROLLO · SEGURIDAD · INTEGRACIÓN</span>
         <strong>Python / C# / Kotlin / SQL Server</strong>
       </div>
       <div class="status-panel status-right" aria-hidden="true">

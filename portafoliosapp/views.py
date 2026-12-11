@@ -85,17 +85,15 @@ def index(request):
 
     context = {
         "name": "Sebastián Espíndola",
-        "role": "Ingeniero en Informática | Desarrollo e integración de sistemas",
-        "title": "Desarrollo de software, análisis de datos, automatización e infraestructura.",
+        "role": "Ingeniero en Informática | Desarrollo seguro e integración de sistemas",
+        "title": "Desarrollo de software, seguridad de aplicaciones, monitoreo, integración y continuidad operativa.",
         "tech_stack": "Python · Django · C# · Kotlin · SQL Server",
         "tagline": "Comprender el problema es tan importante como desarrollar la solución.",
         "site_css_src": versioned_static("portafoliosapp/css/style.css"),
         "site_js_src": versioned_static("portafoliosapp/js/main.js"),
         "cv_src": versioned_static(CV_ASSET),
         "summary": (
-            "Desarrollo aplicaciones web, móviles y de escritorio e integro datos y automatización. "
-            "Trabajo con autonomía y pruebo las soluciones con quienes las usan. "
-            "Con ControlBins digitalicé el seguimiento del 100 % de los bins de una operación exportadora."
+            "Desarrollo aplicaciones web, móviles y de escritorio, integrando datos y automatización. También diseño y valido defensas para aplicaciones, analizo registros de actividad y atiendo incidencias. Con ControlBins digitalicé el seguimiento del 100 % de los bins de una operación exportadora."
         ),
         "contact": {
             "email": CONTACT_EMAIL,
@@ -1017,6 +1015,25 @@ def index(request):
             project_nodes[index] = sprite_case
             break
 
+    # Seguridad de aplicaciones: caso público anonimizado, validado en desarrollo.
+    security_case = json.loads(r'''{"id":"seguridad-aplicaciones","label":"Seguridad de aplicaciones","icon":"bi-shield-check","kind":"case","badge":"Proyecto empresarial · Validación en desarrollo · 2026","text":"Diseño y validación de mecanismos de defensa para un backend empresarial.","content":"Caso de estudio: cómo analicé actividad sospechosa, identifiqué riesgos y desarrollé medidas de protección sin afectar la operación legítima.","sections":[{"heading":"Problema","icon":"bi-exclamation-triangle","items":["Se observaron solicitudes automatizadas y sondeos sobre servicios web. El objetivo era reducir la exposición y proteger el funcionamiento habitual."]},{"heading":"Mi aporte","icon":"bi-shield-check","items":["Análisis de registros HTTP, revisión de eventos y detección de patrones sospechosos.","Diseño de controles de acceso, limitación de solicitudes, bloqueo preventivo y autenticación de clientes.","Reducción de la información tecnológica expuesta y validación de cambios."]},{"heading":"Pruebas y alcance","icon":"bi-clipboard-check","items":["Validación funcional, de integración, regresión y concurrencia en un entorno de desarrollo; comprobación de reversión de cambios.","Las pruebas no constituyen una auditoría independiente ni acreditan un despliegue productivo de todas las defensas. No se divulgan registros, rutas internas ni datos de la empresa."]}],"tags":["AppSec","Desarrollo seguro","Hardening","Monitoreo","Análisis de logs","QA"],"actions":[{"label":"Leer caso de estudio","href":"static/portafoliosapp/docs/seguridad-aplicaciones.html","icon":"bi-journal-code"}]}''')
+    security_case["actions"][0]["href"] = static("portafoliosapp/docs/seguridad-aplicaciones.html")
+    project_nodes.insert(3, security_case)
+    by_id["projects"]["content"] = "Explora mis ocho experiencias y proyectos: software empresarial, seguridad de aplicaciones, datos, infraestructura e investigación."
+    by_id["tech"]["content"] = "Desarrollo, seguridad de aplicaciones, integración, datos, infraestructura e investigación aplicada."
+    by_id["tech"]["children"].insert(1, json.loads(r'''{"label":"Seguridad de aplicaciones","icon":"bi-shield-check","level":"Práctica aplicada en desarrollo","text":"Diseño controles para reducir riesgos en aplicaciones; analizo registros y valido que las defensas no afecten su funcionamiento.","sections":[{"heading":"Competencias aplicadas","icon":"bi-shield-check","items":["Detección y mitigación de escaneos y bots a nivel de aplicación, revisión de eventos HTTP y control de accesos.","Fortalecimiento del backend, autenticación HMAC y desafío-respuesta, CSRF, limitación de solicitudes y pruebas de seguridad."]},{"heading":"Alcance","icon":"bi-info-circle","items":["Experiencia de seguridad aplicada al software; no implica experiencia formal SOC ni administración de SIEM o EDR."]}],"tags":["AppSec","Logs","HMAC","Hardening","QA"]}'''))
+    profile["title"] = context["role"]
+    profile["subtitle"] = context["title"]
+    profile["content"] = context["summary"]
+    profile["sections"].append({"heading": "Desarrollo seguro", "icon": "bi-shield-check", "items": ["Diseño y valido defensas de aplicaciones, reviso registros y documento hallazgos para mejorar la continuidad operativa."]})
+    profile["actions"].append({"label": "Caso de seguridad de aplicaciones", "href": security_case["actions"][0]["href"], "icon": "bi-shield-check"})
+    extra["current"]["label"] = "Proyectos y mejoras de sistemas · 2026"
+    extra["current"]["text"] = "Modernización de software, seguridad aplicada, auditoría de datos y soporte a la continuidad operativa durante 2026."
+    extra["current"]["sections"].append(json.loads(r'''{"heading":"Seguridad aplicada y operación","icon":"bi-shield-check","items":["Analicé registros de actividad, identifiqué riesgos y diseñé defensas contra solicitudes automatizadas.","Validé medidas de seguridad, rendimiento y reversión en desarrollo; documenté hallazgos y atendí incidencias."]}'''))
+    contact["content"] = "Oportunidades en desarrollo, seguridad de aplicaciones, integración, automatización, datos y soporte TI."
+    extra["cvnode"]["text"] = "Versión anterior del currículum en PDF; los casos de estudio muestran las competencias actuales."
+    extra["cvnode"]["actions"][0]["label"] = "Ver CV anterior (PDF)"
+
     context["bubbles_json"] = json.dumps(bubbles, ensure_ascii=False)
     response = TemplateResponse(request, "templatesapp/index.html", context)
     response.render()
@@ -1028,7 +1045,7 @@ def bibliografia(request):
     """Render the biography/bibliography page with the scroll-driven portrait effect."""
     context = {
         "name": "Sebastián Espíndola",
-        "role": "Ingeniero en Informática | Desarrollo e integración de sistemas",
+        "role": "Ingeniero en Informática | Desarrollo seguro e integración de sistemas",
         "github_url": "https://github.com/sebastian123431",
         "linkedin_url": "https://linkedin.com/in/sebastian-espindola-46a521334",
         "email_url": EMAIL_URL,
