@@ -39,7 +39,7 @@
           <div class="bio-availability"><span aria-hidden="true"></span> Disponible para nuevos desafíos</div>
           <p class="kicker">Perfil profesional / 2026</p>
           <h1>Sebastián Espíndola</h1>
-          <p class="bio-role">Ingeniero en Informática | Desarrollo e integración de sistemas y seguridad de aplicaciones</p>
+          <p class="bio-role">Ingeniero en Informática | Desarrollo de software y seguridad de aplicaciones</p>
           <p class="bio-lead">Defino requisitos reales, analizo registros y <span>valido cada solución y defensa con pruebas.</span></p>
 
           <div class="bio-actions" aria-label="Enlaces profesionales">
@@ -94,10 +94,10 @@
         </div>
         <div class="bio-summary" aria-label="Perfil profesional y cómo trabajo">
           <h2>Cómo trabajo</h2>
-          <p>Soy Ingeniero en Informática titulado en abril de 2025 en INACAP Sede La Serena, con base en Vicuña, Coquimbo. Trabajo en desarrollo e integración de sistemas web, móviles y de escritorio con foco en seguridad de aplicaciones.</p>
-          <p>En ControlBins desarrollé la app Android offline-first en Kotlin (SQLite, Room, Retrofit, WorkManager) y la API en Django REST Framework con SQL Server, logrando el 100 % del control de bins en producción junto con soporte técnico de equipos, redes e impresoras Zebra y Xerox.</p>
-          <p>En 2026 definí requisitos y validé la reconstrucción de una aplicación de escritorio (C# WinForms) para generar etiquetas integrada a un portal y API Django en tiempo real, además de analizar logs de producción y validar defensas de seguridad y pruebas de carga en desarrollo.</p>
-          <p>En cada proyecto defino qué amenazas atender, analizo los logs reales, decido las defensas y valido cada cambio con pruebas funcionales, de latencia y de carga, respaldado con manuales de usuario y bitácora técnica diaria.</p>
+          <p>Soy Ingeniero en Informática titulado en abril de 2025 en INACAP Sede La Serena, con base en Vicuña, Coquimbo. Trabajo en desarrollo e integración de sistemas web, móviles y de escritorio, seguridad de aplicaciones y aseguramiento de calidad (QA).</p>
+          <p>Lideré el desarrollo y puesta en producción de ControlBins (app Android offline-first en Kotlin con SQLite/Room, Retrofit y WorkManager + API Django REST Framework y SQL Server), logrando el 100 % del control de bins junto con soporte técnico a equipos, redes e impresoras Zebra y Xerox.</p>
+          <p>En 2026 definí requisitos y validé la reconstrucción del generador de etiquetas para uvas y cítricos (C# WinForms) integrado a un portal y API Django en tiempo real, además de analizar tráfico HTTP, auditar datos históricos y validar defensas de API y pruebas de carga.</p>
+          <p>En cada proyecto defino qué amenazas atender, analizo registros y causa raíz, decido las defensas y valido cada cambio con pruebas funcionales, de regresión, latencia y carga, documentando el avance en manuales de usuario y bitácora técnica.</p>
         </div>
 
         <section class="bio-section" aria-label="Línea de tiempo de experiencia">
@@ -116,12 +116,12 @@
               <div class="bio-timeline-groups">
                 
                 <div class="bio-timeline-group">
-                  <h4><i class="bi bi-pc-display-horizontal" aria-hidden="true"></i> Etiquetador en tiempo real e integración</h4>
+                  <h4><i class="bi bi-pc-display-horizontal" aria-hidden="true"></i> Actualización de sistema e integración</h4>
                   <ul>
                     
-                    <li>Definí requisitos y validé la reconstrucción de una aplicación de escritorio (C# WinForms) para generar etiquetas, integrada a un portal y API Django con sincronización en tiempo real.</li>
+                    <li>Definí requisitos y validé la reconstrucción del generador de etiquetas para uvas y cítricos (C# WinForms), integrado a un portal y API Django con sincronización en tiempo real mediante WebSockets.</li>
                     
-                    <li>Elaboré manuales de usuario y mantuve una bitácora técnica diaria de cambios.</li>
+                    <li>Audité inconsistencias para la carga de datos históricos y elaboré manuales de usuario y una bitácora técnica de cambios.</li>
                     
                   </ul>
                 </div>
@@ -130,13 +130,11 @@
                   <h4><i class="bi bi-shield-lock" aria-hidden="true"></i> Seguridad de aplicaciones y análisis de logs</h4>
                   <ul>
                     
-                    <li>Definí requisitos de seguridad y validé en desarrollo: autenticación HMAC-SHA256 con desafío-respuesta, protección anti-replay y cifrado de la comunicación API/WebSocket (despliegue pendiente).</li>
+                    <li>Definí y validé en desarrollo autenticación HMAC-SHA256 con desafío-respuesta, protección anti-replay y cifrado de comunicaciones API/WebSocket (despliegue pendiente).</li>
                     
-                    <li>Analicé logs de un servidor Django en producción: actividad externa automatizada (escáneres y bots en nube), sin intrusiones exitosas en los registros revisados.</li>
+                    <li>Detecté escaneos automatizados y escaneos por path traversal; sin intrusiones exitosas en los registros revisados.</li>
                     
-                    <li>Detecté escaneos y anomalías en logs por path traversal; bloqueo temprano validado en desarrollo, despliegue pendiente.</li>
-                    
-                    <li>Definí y validé en desarrollo protección progresiva contra fuerza bruta y password spraying (despliegue pendiente).</li>
+                    <li>Definí bloqueos progresivos contra fuerza bruta y password spraying, medidas de anti-fingerprinting y bloqueo temprano de rutas (validado en desarrollo; despliegue pendiente).</li>
                     
                   </ul>
                 </div>

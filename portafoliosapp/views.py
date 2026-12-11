@@ -80,21 +80,20 @@ def _experience_timeline():
             ),
             "sections": [
                 {
-                    "heading": "Etiquetador en tiempo real e integración",
+                    "heading": "Actualización de sistema e integración",
                     "icon": "bi-pc-display-horizontal",
                     "items": [
-                        "Definí requisitos y validé la reconstrucción de una aplicación de escritorio (C# WinForms) para generar etiquetas, integrada a un portal y API Django con sincronización en tiempo real.",
-                        "Elaboré manuales de usuario y mantuve una bitácora técnica diaria de cambios.",
+                        "Definí requisitos y validé la reconstrucción del generador de etiquetas para uvas y cítricos (C# WinForms), integrado a un portal y API Django con sincronización en tiempo real mediante WebSockets.",
+                        "Audité inconsistencias para la carga de datos históricos y elaboré manuales de usuario y una bitácora técnica de cambios.",
                     ],
                 },
                 {
                     "heading": "Seguridad de aplicaciones y análisis de logs",
                     "icon": "bi-shield-lock",
                     "items": [
-                        "Definí requisitos de seguridad y validé en desarrollo: autenticación HMAC-SHA256 con desafío-respuesta, protección anti-replay y cifrado de la comunicación API/WebSocket (despliegue pendiente).",
-                        "Analicé logs de un servidor Django en producción: actividad externa automatizada (escáneres y bots en nube), sin intrusiones exitosas en los registros revisados.",
-                        "Detecté escaneos y anomalías en logs por path traversal; bloqueo temprano validado en desarrollo, despliegue pendiente.",
-                        "Definí y validé en desarrollo protección progresiva contra fuerza bruta y password spraying (despliegue pendiente).",
+                        "Definí y validé en desarrollo autenticación HMAC-SHA256 con desafío-respuesta, protección anti-replay y cifrado de comunicaciones API/WebSocket (despliegue pendiente).",
+                        "Detecté escaneos automatizados y escaneos por path traversal; sin intrusiones exitosas en los registros revisados.",
+                        "Definí bloqueos progresivos contra fuerza bruta y password spraying, medidas de anti-fingerprinting y bloqueo temprano de rutas (validado en desarrollo; despliegue pendiente).",
                     ],
                 },
                 {
@@ -393,17 +392,17 @@ def index(request):
 
     context = {
         "name": "Sebastián Espíndola",
-        "role": "Ingeniero en Informática | Desarrollo e integración de sistemas y seguridad de aplicaciones",
-        "title": "Desarrollo seguro, integración de sistemas, análisis de logs y pruebas de carga.",
+        "role": "Ingeniero en Informática | Desarrollo de software y seguridad de aplicaciones",
+        "title": "Desarrollo e integración de sistemas, seguridad de aplicaciones, aseguramiento de calidad (QA) y soporte técnico.",
         "tech_stack": "AppSec · Python · Django · C# · Kotlin · SQL Server",
         "tagline": "Definir los riesgos reales, decidir las defensas y validar cada cambio con pruebas.",
         "site_css_src": versioned_static("portafoliosapp/css/style.css"),
         "site_js_src": versioned_static("portafoliosapp/js/main.js"),
         "cv_src": cv_src,
         "summary": (
-            "Desarrollo e integro aplicaciones web, móviles y de escritorio con foco en seguridad de aplicaciones. "
-            "Con ControlBins logré el 100 % del control de bins en producción; en 2026 definí requisitos y validé "
-            "un sistema de etiquetado C# WinForms + portal Django en tiempo real, junto con análisis de logs y defensas de seguridad."
+            "Ingeniero en Informática con experiencia en desarrollo e integración de sistemas web, móviles y de escritorio, "
+            "seguridad de aplicaciones y aseguramiento de calidad (QA). Lideré la puesta en producción de ControlBins "
+            "(100 % del control de bins), analicé tráfico HTTP y validé mecanismos de protección de API en tiempo real."
         ),
         "contact": {
             "email": CONTACT_EMAIL,
@@ -1002,9 +1001,9 @@ def index(request):
                             "heading": "Controles y defensas",
                             "icon": "bi-shield-check",
                             "items": [
-                                "HMAC-SHA256, Challenge-Response, anti-replay y CSRF.",
-                                "Control de acceso por rol, anti-fingerprinting, rate limiting y mitigación de path traversal.",
-                                "Análisis de logs de producción y detección de tráfico automatizado (escáneres y bots en nube).",
+                                "HMAC-SHA256, challenge-response, anti-replay, CSRF y control de acceso por rol (RBAC).",
+                                "Anti-fingerprinting, rate limiting, mitigación de path traversal y bloqueo temprano de rutas.",
+                                "Análisis de logs HTTP, detección de tráfico automatizado y análisis de causa raíz.",
                             ],
                         },
                     ],
@@ -1014,18 +1013,18 @@ def index(request):
                     "label": "Backend",
                     "icon": "bi-hdd-network",
                     "level": "Principal",
-                    "text": "Integración y desarrollo de APIs REST y canales en tiempo real con Python y ecosistema Django.",
+                    "text": "Desarrollo e integración de APIs REST, canales en tiempo real y arquitectura cliente-servidor con Python y Django.",
                     "sections": [
                         {
-                            "heading": "Stack backend",
+                            "heading": "Stack backend y arquitectura",
                             "icon": "bi-braces",
                             "items": [
-                                "Django, Django REST Framework (DRF), Django Channels, REST, WebSockets y ASGI.",
-                                "Validación de duplicados, permisos por rol, sincronización periódica y transmisión en tiempo real.",
+                                "Django, Django REST Framework (DRF), Django Channels, REST API, WebSockets y ASGI.",
+                                "Arquitectura cliente-servidor, asincronía, middleware, ORM y JSON.",
                             ],
                         },
                     ],
-                    "tags": ["Django", "DRF", "Channels", "REST", "WebSockets", "ASGI"],
+                    "tags": ["Django", "DRF", "Channels", "REST", "WebSockets", "ASGI", "Middleware", "ORM", "JSON"],
                 },
                 {
                     "label": "Lenguajes",
@@ -1088,12 +1087,12 @@ def index(request):
                             "heading": "Tipos de pruebas aplicadas",
                             "icon": "bi-check2-square",
                             "items": [
-                                "Pruebas funcionales, unitarias (Pytest), de API, integración y regresión.",
-                                "Pruebas de carga y concurrencia (10 clientes de latencia en producción y 20 clientes simultáneos en desarrollo).",
+                                "Pruebas funcionales, unitarias (Pytest), API, integración, regresión, carga y concurrencia.",
+                                "Depuración, validación de datos, rollback y pruebas de latencia/carga (10 clientes en producción; 20 simultáneos en desarrollo).",
                             ],
                         },
                     ],
-                    "tags": ["Funcionales", "Pytest", "API", "Integración", "Regresión", "Carga", "Concurrencia"],
+                    "tags": ["Funcionales", "Pytest", "API", "Integración", "Regresión", "Carga", "Concurrencia", "Rollback"],
                 },
                 {
                     "label": "Herramientas",
@@ -1122,7 +1121,7 @@ def index(request):
                             "heading": "Capacidades de red",
                             "icon": "bi-diagram-3",
                             "items": [
-                                "TCP/IP, LAN, VPN y diagnóstico de bloqueos de firewall.",
+                                "TCP/IP, LAN, VPN y análisis del comportamiento del firewall ante conexiones de red.",
                                 "Base formal acreditada con Cisco CCNAv7: Introduction to Networks.",
                             ],
                         },
@@ -1269,7 +1268,7 @@ def bibliografia(request):
     cv_src = versioned_static(CV_ASSET)
     context = {
         "name": "Sebastián Espíndola",
-        "role": "Ingeniero en Informática | Desarrollo e integración de sistemas y seguridad de aplicaciones",
+        "role": "Ingeniero en Informática | Desarrollo de software y seguridad de aplicaciones",
         "github_url": "https://github.com/sebastian123431",
         "linkedin_url": "https://linkedin.com/in/sebastian-espindola-46a521334",
         "email_url": EMAIL_URL,

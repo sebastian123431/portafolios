@@ -52,7 +52,7 @@ class PortfolioViewTests(TestCase):
 
         self.assertContains(response, "Software para")
         self.assertContains(response, "operaciones reales.")
-        self.assertContains(response, "Desarrollo e integración de sistemas y seguridad de aplicaciones")
+        self.assertContains(response, "Desarrollo de software y seguridad de aplicaciones")
         self.assertContains(response, "100 % del control de bins")
         self.assertContains(response, profile["tagline"])
         self.assertContains(response, "Explorar proyectos")
