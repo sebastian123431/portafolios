@@ -60,12 +60,20 @@ async function boot(root) {
   const readout = root.querySelector(".progress-readout");
   const label = readout.querySelector("[data-progress-label]");
 
+  if (!image.complete) {
+    await new Promise((resolve) => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    });
+  }
+
   try {
     await image.decode();
   } catch {
-    stage.classList.add("is-missing");
-    return;
+    if (!image.naturalWidth) return;
   }
+
+  if (!image.naturalWidth || !image.naturalHeight) return;
 
   stage.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
   const profile = performanceProfile();

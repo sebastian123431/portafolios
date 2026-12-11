@@ -152,13 +152,14 @@
 
   const compactNodeLabels = {
     "Habilidades técnicas": ["Habilidades", "técnicas"],
-    "Infraestructura": ["Infraestructura"],
+    "Seguridad de aplicaciones": ["Seguridad de", "aplicaciones"],
+    "Bases de datos": ["Bases de", "datos"],
+    "Móvil y escritorio": ["Móvil y", "escritorio"],
+    "Sistemas operativos": ["Sistemas", "operativos"],
     "Arquitectura Cloud": ["Arquitectura", "Cloud"],
-    "Asistente de Informática": ["Asistente", "de Informática"],
-    "Desarrollo y soporte TI": ["Desarrollo y", "soporte TI"],
-    "Modernización industrial": ["Modernización", "industrial"],
-    "Continuidad operativa": ["Continuidad", "operativa"],
-    "Motor de personajes": ["Motor de", "personajes"],
+    "Asistente de Informática (Desarrollo de Software)": ["Asistente de", "Informática"],
+    "Proyectos y mejoras de sistemas": ["Proyectos y", "mejoras 2026"],
+    "Etiquetador C# y portal Django": ["Etiquetador C#", "y portal Django"],
     "Desarrollador Full Stack": ["Desarrollador", "Full Stack"],
     "Soporte Computacional": ["Soporte", "Computacional"],
     "CCNAv7: Introduction to Networks": ["CCNAv7:", "Introduction", "to Networks"],
@@ -527,7 +528,7 @@
     if(meta){
       meta.style.setProperty("font-size",Math.min(11,Math.max(8,s*.073))+"px","important");
       if(!isParent){
-        const aliases={"Experiencia actual · 2026":"Actual · 2026","Proyecto empresarial · En desarrollo":"En desarrollo","Proyecto personal · I+D experimental":"Personal · I+D","Proyecto personal · Prototipo":"Personal · Prototipo","Experiencia y propuesta técnica":"Propuesta técnica","Práctica y formación":"Práctica / formación"};
+        const aliases={"Contrato por obra o faena · 2026":"2026","Trabajo de temporada · 2023–2025":"2023–2025","Caso de estudio · Seguridad":"Seguridad","Caso de estudio · Producción":"Producción","Validado en desarrollo":"En validación"};
         const original=data.level||data.badge||"";
         meta.textContent=aliases[original]||original;
         meta.title=original;
@@ -1540,12 +1541,13 @@
             `;
           }
           if (action.type === "case-study") {
+            const caseHref = action.href || "#";
             return `
-              <button class="detail-action project-live-button" type="button" data-controlbins-study data-project-title="${escapeHTML(action.title || data.label || "ControlBins")}">
+              <a class="detail-action project-live-button" href="${escapeHTML(caseHref)}" data-case-study-link>
                 ${icon}
                 ${label}
                 <span aria-hidden="true">&#8599;</span>
-              </button>
+              </a>
             `;
           }
           const href = action.href || "#";
@@ -1905,7 +1907,7 @@
     const items = data.children || [];
     const module = bubbles.find((node) => node.id === activeId);
     const isModuleLeaf = currentLevel === "children" && module && data.label !== module.label;
-    const cvAction = data.label === "Currículum" ? (data.actions || []).find((action) => /\.pdf(?:$|\?)/i.test(action.href || "")) : null;
+    const cvActions = data.label === "Currículum" ? (data.actions || []).filter((action) => /\.pdf(?:$|\?)/i.test(action.href || "")) : [];
     const itemHTML = items
       .map(
         (item, index) => `
@@ -2054,14 +2056,13 @@
         </div>
       </div>
       ${data.content ? `<p class="detail-copy">${escapeHTML(data.content)}</p>` : ""}
-      ${data.demoUrl ? `<section class="sprite-demo-panel" aria-label="Demostración del motor de personajes"><div class="detail-section-heading"><i class="bi bi-play-circle" aria-hidden="true"></i> DEMOSTRACIÓN INTERACTIVA</div><iframe title="Visualización de reconstrucción de un sprite" src="${escapeHTML(data.demoUrl)}" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe></section>` : ""}
       ${valueHTML}
       ${detailsHTML}
       ${renderCredentialMeta(data)}
       ${renderSections(data)}
       ${renderArchitecture(data)}
       ${renderSimulation(data)}
-      ${cvAction ? `<section class="cv-document" aria-label="Currículum profesional"><div class="cv-document-art" aria-hidden="true"><i class="bi bi-file-earmark-pdf"></i><span>PDF</span></div><div class="cv-document-copy"><strong>Currículum profesional</strong><span>Documento original · Formato PDF</span><a class="detail-action" href="${escapeHTML(cvAction.href)}" target="_blank" rel="noopener noreferrer">Abrir documento <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a class="cv-download" href="${escapeHTML(cvAction.href)}" download><i class="bi bi-download" aria-hidden="true"></i> Descargar PDF</a></div></section>` : renderActions(data)}
+      ${cvActions.length ? `<div class="cv-documents-stack">${cvActions.map((cvItem) => `<section class="cv-document" aria-label="${escapeHTML(cvItem.label || "Currículum profesional")}"><div class="cv-document-art" aria-hidden="true"><i class="bi ${escapeHTML(cvItem.icon || "bi-file-earmark-pdf")}"></i><span>PDF</span></div><div class="cv-document-copy"><strong>${escapeHTML(cvItem.label || "Currículum profesional")}</strong><span>${escapeHTML(cvItem.subtitle || "Documento vigente · Formato PDF")}</span><a class="detail-action" href="${escapeHTML(cvItem.href)}" target="_blank" rel="noopener noreferrer">Abrir documento <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a class="cv-download" href="${escapeHTML(cvItem.href)}" download><i class="bi bi-download" aria-hidden="true"></i> Descargar PDF</a></div></section>`).join("")}</div>` : renderActions(data)}
       ${tagsHTML}
       ${renderEvidence(data)}
       ${renderGallery(data)}

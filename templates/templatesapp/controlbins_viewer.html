@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Caso de estudio ControlBins por Sebastián Espíndola: 100 % del control de bins con app Android offline-first en Kotlin (Room, Retrofit, WorkManager), API Django REST Framework y SQL Server.">
   <title>{{ title }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
   <link rel="alternate icon" type="image/png" href="{% static 'portafoliosapp/images/favicon.png' %}">
@@ -778,6 +779,9 @@
     .cb-node-btn{border-radius:7px;}
     .cb-node-btn.is-active{border-color:#8ed2bd;}
     .cb-node-btn:focus-visible,.cb-pipe-card:focus-visible{outline:2px solid #e5ecee;outline-offset:2px;}
+    .cb-nav-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.25rem; }
+    .cb-nav-link { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .8rem; border:1px solid var(--border-subtle); border-radius:8px; background:rgba(255,255,255,.04); color:var(--text-main); text-decoration:none; font-size:.8rem; font-weight:600; transition:border-color .2s, background .2s; }
+    .cb-nav-link:hover, .cb-nav-link:focus-visible { border-color:var(--border-active); background:rgba(142,210,189,.12); outline:none; }
   </style>
 </head>
 <body>
@@ -785,6 +789,11 @@
 
     <!-- Encabezado del Sistema -->
     <header class="cb-header">
+      <nav class="cb-nav-links" aria-label="Navegación del portafolio">
+        <a class="cb-nav-link" href="{% url 'index' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al portafolio</a>
+        <a class="cb-nav-link" href="{% url 'seguridad_aplicaciones_study' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Caso de seguridad</a>
+        <a class="cb-nav-link" href="{% url 'bibliografia' %}"><i class="bi bi-person-vcard" aria-hidden="true"></i> Perfil</a>
+      </nav>
       <div class="cb-header-top">
         <div class="cb-brand-wrap">
           <div class="cb-logo-badge" aria-hidden="true">
@@ -796,8 +805,8 @@
           </div>
         </div>
         <div class="cb-badges">
-          <span class="cb-badge cb-badge-primary"><i class="bi bi-shield-check"></i> Proyecto Empresarial</span>
-          <span class="cb-badge cb-badge-tech"><i class="bi bi-code-square"></i> Django · SQL Server · Kotlin</span>
+          <span class="cb-badge cb-badge-primary"><i class="bi bi-shield-check"></i> 100 % del control de bins</span>
+          <span class="cb-badge cb-badge-tech"><i class="bi bi-code-square"></i> Kotlin · DRF · SQL Server</span>
         </div>
       </div>
       <div class="cb-confidentiality">
@@ -819,7 +828,7 @@
             <i class="bi bi-phone cb-pipe-icon" aria-hidden="true"></i>
           </div>
           <strong>Captura en Terreno</strong>
-          <p>App Android (Kotlin + SQLite) en modo offline-first. Escaneo de tarjas, control de pesaje y prevención de duplicados.</p>
+          <p>App Android en Kotlin con SQLite/Room, Retrofit y WorkManager en modo offline-first y validación de duplicados.</p>
         </article>
 
         <article class="cb-pipe-card">
@@ -828,7 +837,7 @@
             <i class="bi bi-arrow-repeat cb-pipe-icon" aria-hidden="true"></i>
           </div>
           <strong>API / Servidor</strong>
-          <p>Backend Django REST Framework. Sincronización automática de lotes, validación de integridad y lógica de negocio.</p>
+          <p>API en Django REST Framework con sincronización cada 30 segundos, reenvío de pendientes, permisos por rol y alertas de fallas de sync.</p>
         </article>
 
         <article class="cb-pipe-card">
@@ -837,7 +846,7 @@
             <i class="bi bi-database cb-pipe-icon" aria-hidden="true"></i>
           </div>
           <strong>Persistencia Central</strong>
-          <p>Base de datos relacional SQL Server. Trazabilidad completa de bins, cuadrillas, transportes y pesajes.</p>
+          <p>SQL Server con respaldos semanales, datos históricos separados por año, panel web y exportación de reportes a Excel.</p>
         </article>
 
         <article class="cb-pipe-card">

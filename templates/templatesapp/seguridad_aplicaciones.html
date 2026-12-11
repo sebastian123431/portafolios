@@ -1,0 +1,821 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Caso de estudio de seguridad de aplicaciones por Sebastián Espíndola: análisis de logs en producción sobre Django, autenticación HMAC-SHA256 con desafío-respuesta, anti-replay, mitigación de path traversal y pruebas de carga.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Seguridad de Aplicaciones · Caso de Estudio — Sebastián Espíndola">
+  <meta property="og:description" content="Análisis de logs reales en producción, diseño de defensas HMAC-SHA256, anti-replay, bloqueo progresivo y validación con pruebas de latencia y carga.">
+  <meta property="og:url" content="https://sebastian123431.github.io/portafolios/proyectos/seguridad-aplicaciones/">
+  <title>{{ title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
+  <link rel="alternate icon" type="image/png" href="{% static 'portafoliosapp/images/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'portafoliosapp/images/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #181c23;
+      --surface-alt: #1e232c;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(240, 128, 142, 0.48);
+      --text: #f3f5f8;
+      --muted: #c2cad6;
+      --dim: #95a0b2;
+      --scarlet: #f0808e;
+      --scarlet-strong: #d94757;
+      --cyan: #4dd8f0;
+      --green: #64e38c;
+      --amber: #f3b34c;
+      --font-body: "Inter", system-ui, -apple-system, sans-serif;
+      --font-heading: "Space Grotesk", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(184, 34, 54, 0.16), transparent 44%),
+        radial-gradient(ellipse at 88% 18%, rgba(77, 216, 240, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.62;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sec-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(1rem, 3vw, 2.2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sec-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .sec-brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2.3rem;
+      height: 2.3rem;
+      border-radius: 0.3rem;
+      background: #e7ebee;
+      color: #111317;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .sec-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .sec-brand-text strong {
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+    }
+
+    .sec-brand-text span {
+      font-size: 0.74rem;
+      color: var(--dim);
+    }
+
+    .sec-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .sec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .sec-btn:hover,
+    .sec-btn:focus-visible {
+      border-color: var(--scarlet);
+      background: var(--surface-alt);
+      outline: none;
+    }
+
+    .sec-btn-accent {
+      border-color: var(--border-accent);
+      background: rgba(184, 34, 54, 0.22);
+    }
+
+    .sec-hero {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--scarlet);
+      border-radius: 0.8rem;
+      background: linear-gradient(155deg, #1d2129, #14171d);
+      padding: clamp(1.35rem, 3vw, 2.2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .sec-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--scarlet);
+      font-family: var(--font-heading);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .sec-hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 24ch;
+    }
+
+    .sec-hero-lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 72ch;
+    }
+
+    .sec-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .sec-kpi {
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.85rem 1rem;
+    }
+
+    .sec-kpi strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      color: var(--scarlet);
+      line-height: 1.2;
+    }
+
+    .sec-kpi span {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sec-card {
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      padding: clamp(1.2rem, 2.5vw, 1.8rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .sec-card-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .sec-step {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--scarlet);
+      padding: 0.18rem 0.45rem;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.3rem;
+      background: rgba(240, 128, 142, 0.08);
+    }
+
+    .sec-card h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+      letter-spacing: -0.02em;
+    }
+
+    .sec-card p {
+      color: var(--muted);
+    }
+
+    .sec-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      gap: 1rem;
+    }
+
+    .sec-subbox {
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      background: var(--surface-alt);
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sec-subbox h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .sec-subbox h3 i {
+      color: var(--scarlet);
+    }
+
+    .sec-subbox p,
+    .sec-subbox li {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .sec-subbox ul {
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .sec-tag-pending {
+      display: inline-block;
+      margin-top: 0.25rem;
+      align-self: flex-start;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 179, 76, 0.45);
+      background: rgba(243, 179, 76, 0.1);
+      color: var(--amber);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .sec-tag-prod {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(100, 227, 140, 0.45);
+      background: rgba(100, 227, 140, 0.1);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .sec-diagram-wrap {
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: #101319;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .sec-diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 540px;
+      height: auto;
+    }
+
+    .sec-gif-wrap {
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: #0b0e14;
+      padding: 0.85rem;
+    }
+
+    .sec-media-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sec-media-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(77, 216, 240, 0.35);
+      background: rgba(77, 216, 240, 0.1);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .sec-gif-wrap video,
+    .sec-gif-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.45rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0b0e14;
+    }
+
+    .sec-diagram-caption {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--dim);
+    }
+
+    .sec-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.8rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #1f242e;
+      color: #e6ebf2;
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td {
+      color: var(--muted);
+    }
+
+    .sec-ai-box {
+      border: 1px solid var(--border-accent);
+      border-left: 4px solid var(--scarlet);
+      border-radius: 0.6rem;
+      background: rgba(240, 128, 142, 0.06);
+      padding: 1.1rem 1.25rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .sec-ai-box strong {
+      color: var(--text);
+    }
+
+    .sec-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--dim);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 640px) {
+      .sec-nav-links {
+        width: 100%;
+      }
+      .sec-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .sec-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sec-shell">
+    <nav class="sec-nav" aria-label="Navegación del caso de estudio">
+      <a class="sec-brand" href="{% url 'index' %}">
+        <span class="sec-brand-mark" aria-hidden="true">SE</span>
+        <span class="sec-brand-text">
+          <strong>{{ name }}</strong>
+          <span>Portafolio · Seguridad de aplicaciones</span>
+        </span>
+      </a>
+      <div class="sec-nav-links">
+        <a class="sec-btn" href="{% url 'index' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al portafolio</a>
+        <a class="sec-btn" href="{% url 'controlbins_study' %}"><i class="bi bi-box-seam" aria-hidden="true"></i> ControlBins</a>
+        <a class="sec-btn" href="{% url 'bibliografia' %}"><i class="bi bi-person-vcard" aria-hidden="true"></i> Perfil</a>
+      </div>
+    </nav>
+
+    <header class="sec-hero">
+      <span class="sec-eyebrow"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Caso de estudio técnico · 2026</span>
+      <h1>Seguridad de aplicaciones: análisis de logs, autenticación HMAC y validación de carga</h1>
+      <p class="sec-hero-lead">
+        Endurecimiento y validación de un servidor Django conectado en tiempo real a clientes de escritorio en C# WinForms
+        para generación de etiquetas. Se documenta qué se observó en producción, qué defensas se definieron y validaron en
+        desarrollo y qué resultados entregaron las pruebas de latencia y concurrencia.
+      </p>
+
+      <div class="sec-kpi-grid" aria-label="Indicadores verificados">
+        <div class="sec-kpi">
+          <strong>0 intrusiones</strong>
+          <span>Exitosas en los logs de producción revisados</span>
+        </div>
+        <div class="sec-kpi">
+          <strong>1.048 → 0</strong>
+          <span>Excepciones SQLite en prueba de carga (desarrollo)</span>
+        </div>
+        <div class="sec-kpi">
+          <strong>0/60 → 60/60</strong>
+          <span>Descargas completas bajo concurrencia (desarrollo)</span>
+        </div>
+        <div class="sec-kpi">
+          <strong>10 / 20 clientes</strong>
+          <span>Latencia en producción / carga simultánea en desarrollo</span>
+        </div>
+      </div>
+    </header>
+
+    <main style="display:flex;flex-direction:column;gap:1.5rem;">
+      <!-- 01 Contexto -->
+      <section class="sec-card" aria-labelledby="sec-contexto">
+        <div class="sec-card-header">
+          <span class="sec-step">01</span>
+          <h2 id="sec-contexto">Contexto</h2>
+        </div>
+        <p>
+          En 2026, bajo contrato por obra o faena en <strong>Frutícola y Exportadora Atacama Ltda.</strong>, definí requisitos
+          y validé la reconstrucción de una aplicación de escritorio en <strong>C# WinForms</strong> dedicada a generar etiquetas,
+          integrada a un portal web y a una API en <strong>Django</strong> con sincronización en tiempo real mediante REST y WebSockets.
+        </p>
+        <div class="sec-two-col">
+          <article class="sec-subbox">
+            <h3><i class="bi bi-pc-display-horizontal" aria-hidden="true"></i> Clientes de escritorio</h3>
+            <p>Estaciones en C# WinForms (.NET) que consultan y sincronizan información de etiquetado contra el servidor central en tiempo real.</p>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-server" aria-hidden="true"></i> Servidor Django y API/WebSocket</h3>
+            <p>Portal web y backend Django/DRF/Channels (ASGI) encargado de distribuir actualizaciones, validar peticiones y resguardar la comunicación.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 02 Hallazgos y anomalías observadas -->
+      <section class="sec-card" aria-labelledby="sec-logs">
+        <div class="sec-card-header">
+          <span class="sec-step">02</span>
+          <h2 id="sec-logs">Hallazgos y anomalías observadas</h2>
+        </div>
+        <p>
+          Durante el seguimiento del proceso detecté anomalías en los logs que permitieron priorizar controles defensivos:
+        </p>
+        <div class="sec-two-col">
+          <article class="sec-subbox">
+            <h3><i class="bi bi-activity" aria-hidden="true"></i> Tráfico automatizado externo</h3>
+            <ul>
+              <li>Identifiqué actividad externa automatizada originada por escáneres y bots alojados en infraestructura en nube.</li>
+              <li><strong>Resultado de la revisión:</strong> sin intrusiones exitosas en los registros revisados.</li>
+            </ul>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Escaneos por path traversal</h3>
+            <ul>
+              <li>Detecté escaneos dirigidos mediante técnicas de <code>path traversal</code>.</li>
+              <li>Estos hallazgos motivaron definir una regla de bloqueo temprano antes de que la solicitud avance en la aplicación.</li>
+            </ul>
+          </article>
+        </div>
+
+        <figure class="sec-gif-wrap">
+          <div class="sec-media-bar">
+            <span class="sec-media-badge"><i class="bi bi-volume-up-fill" aria-hidden="true"></i> VIDEO CON AUDIO · 39 s</span>
+            <span>Haz clic en reproducir para ver la simulación con efectos de sonido</span>
+          </div>
+          <video
+            controls
+            loop
+            playsinline
+            preload="metadata"
+            poster="{{ bot_demo_poster_src }}"
+            width="1920"
+            height="1080"
+            aria-label="Video animado con sonido sobre el flujo de solicitudes automatizadas de bots frente a un servidor Django y la respuesta de las defensas"
+          >
+            <source src="{{ bot_demo_video_src }}" type="video/mp4">
+            <img
+              src="{{ bot_demo_poster_src }}"
+              alt="Simulación conceptual del flujo de solicitudes automatizadas de bots frente a un servidor Django"
+              width="1920"
+              height="1080"
+              loading="lazy"
+              decoding="async"
+            >
+          </video>
+          <figcaption class="sec-diagram-caption">
+            Simulación visual con audio (conceptual y anonimizada): cómo llegan las solicitudes automatizadas de bots (path traversal, fuerza bruta/password spraying y replay) y cómo responden el bloqueo temprano (403), la protección progresiva (429) y HMAC-SHA256 con anti-replay (validado en desarrollo; despliegue pendiente).
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 03 Decisiones de seguridad -->
+      <section class="sec-card" aria-labelledby="sec-decisiones">
+        <div class="sec-card-header">
+          <span class="sec-step">03</span>
+          <h2 id="sec-decisiones">Decisiones de seguridad</h2>
+        </div>
+        <p>
+          Con base en el análisis de logs y en los requisitos de integración entre estaciones de escritorio y el backend Django,
+          definí las siguientes defensas y las validé en entorno de desarrollo:
+        </p>
+
+        <div class="sec-two-col">
+          <article class="sec-subbox">
+            <h3><i class="bi bi-key" aria-hidden="true"></i> HMAC-SHA256 con desafío-respuesta</h3>
+            <p>
+              Definí requisitos y validé en desarrollo autenticación <strong>HMAC-SHA256</strong> mediante esquema
+              <em>challenge-response</em> para autenticar los clientes sin transmitir credenciales en claro.
+            </p>
+            <span class="sec-tag-prod">Validado</span>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Anti-replay y cifrado API/WebSocket</h3>
+            <p>
+              Protección <strong>anti-replay</strong> para invalidar mensajes capturados y reenviados, acompañada de
+              cifrado en la comunicación API y WebSocket.
+            </p>
+            <span class="sec-tag-prod">Validado</span>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueo temprano de path traversal</h3>
+            <p>
+              Detección y corte temprano de rutas maliciosas orientadas a escaneos o lectura indebida.
+            </p>
+            <span class="sec-tag-prod">Validado</span>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-speedometer" aria-hidden="true"></i> Protección progresiva contra abuso</h3>
+            <p>
+              Control progresivo (<em>rate limiting</em> y endurecimiento) frente a intentos repetidos de <strong>fuerza bruta</strong>
+              y <strong>password spraying</strong>.
+            </p>
+            <span class="sec-tag-prod">Validado</span>
+          </article>
+        </div>
+
+        <!-- Diagrama propio 1: Flujo HMAC-SHA256 Challenge-Response + Anti-replay -->
+        <figure class="sec-diagram-wrap">
+          <svg viewBox="0 0 880 270" role="img" aria-label="Diagrama conceptual del flujo de autenticación HMAC-SHA256 con desafío-respuesta y protección anti-replay entre cliente C# WinForms y servidor Django">
+            <defs>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4dd8f0" />
+              </marker>
+              <marker id="arrow-scarlet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0808e" />
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64e38c" />
+              </marker>
+            </defs>
+
+            <!-- Client Box -->
+            <rect x="24" y="24" width="210" height="220" rx="10" fill="#181c23" stroke="#4dd8f0" stroke-opacity="0.55" stroke-width="1.5" />
+            <text x="129" y="54" text-anchor="middle" fill="#f3f5f8" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">Cliente de escritorio</text>
+            <text x="129" y="74" text-anchor="middle" fill="#4dd8f0" font-family="JetBrains Mono, monospace" font-size="11">C# WinForms (.NET)</text>
+            <rect x="44" y="96" width="170" height="44" rx="6" fill="#1f2530" stroke="rgba(255,255,255,0.14)" />
+            <text x="129" y="116" text-anchor="middle" fill="#c2cad6" font-family="Inter, sans-serif" font-size="11">Firma HMAC-SHA256</text>
+            <text x="129" y="131" text-anchor="middle" fill="#95a0b2" font-family="JetBrains Mono, monospace" font-size="10">challenge + timestamp + nonce</text>
+            <rect x="44" y="156" width="170" height="62" rx="6" fill="#1f2530" stroke="rgba(255,255,255,0.14)" />
+            <text x="129" y="178" text-anchor="middle" fill="#c2cad6" font-family="Inter, sans-serif" font-size="11">Canal cifrado</text>
+            <text x="129" y="196" text-anchor="middle" fill="#64e38c" font-family="JetBrains Mono, monospace" font-size="10">API REST / WebSocket</text>
+
+            <!-- Edge / Defense Layer -->
+            <rect x="315" y="24" width="250" height="220" rx="10" fill="#1a1820" stroke="#f0808e" stroke-opacity="0.6" stroke-width="1.5" />
+            <text x="440" y="54" text-anchor="middle" fill="#f3f5f8" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">Capa de validación y defensas</text>
+            <text x="440" y="74" text-anchor="middle" fill="#f0808e" font-family="JetBrains Mono, monospace" font-size="11">Validado en desarrollo</text>
+            <rect x="335" y="92" width="210" height="36" rx="6" fill="#231d24" stroke="rgba(240,128,142,0.35)" />
+            <text x="440" y="114" text-anchor="middle" fill="#f3f5f8" font-family="Inter, sans-serif" font-size="11">1. Bloqueo temprano path traversal</text>
+            <rect x="335" y="138" width="210" height="36" rx="6" fill="#231d24" stroke="rgba(240,128,142,0.35)" />
+            <text x="440" y="160" text-anchor="middle" fill="#f3f5f8" font-family="Inter, sans-serif" font-size="11">2. Rate limit / Anti fuerza bruta</text>
+            <rect x="335" y="184" width="210" height="42" rx="6" fill="#1b2421" stroke="rgba(100,227,140,0.4)" />
+            <text x="440" y="203" text-anchor="middle" fill="#f3f5f8" font-family="Inter, sans-serif" font-size="11">3. Verificación HMAC + Anti-replay</text>
+            <text x="440" y="218" text-anchor="middle" fill="#64e38c" font-family="JetBrains Mono, monospace" font-size="10">Rechaza firmas repetidas o expiradas</text>
+
+            <!-- Server Box -->
+            <rect x="646" y="24" width="210" height="220" rx="10" fill="#181c23" stroke="#64e38c" stroke-opacity="0.55" stroke-width="1.5" />
+            <text x="751" y="54" text-anchor="middle" fill="#f3f5f8" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">Servidor Django</text>
+            <text x="751" y="74" text-anchor="middle" fill="#64e38c" font-family="JetBrains Mono, monospace" font-size="11">DRF · Channels · ASGI</text>
+            <rect x="666" y="96" width="170" height="44" rx="6" fill="#1f2530" stroke="rgba(255,255,255,0.14)" />
+            <text x="751" y="116" text-anchor="middle" fill="#c2cad6" font-family="Inter, sans-serif" font-size="11">Emisión de desafío</text>
+            <text x="751" y="131" text-anchor="middle" fill="#95a0b2" font-family="JetBrains Mono, monospace" font-size="10">Challenge único por sesión</text>
+            <rect x="666" y="156" width="170" height="62" rx="6" fill="#1f2530" stroke="rgba(255,255,255,0.14)" />
+            <text x="751" y="178" text-anchor="middle" fill="#c2cad6" font-family="Inter, sans-serif" font-size="11">Portal y sincronización</text>
+            <text x="751" y="196" text-anchor="middle" fill="#95a0b2" font-family="Inter, sans-serif" font-size="10">Tiempo real + registro de logs</text>
+
+            <!-- Arrows -->
+            <line x1="236" y1="112" x2="310" y2="112" stroke="#4dd8f0" stroke-width="2" marker-end="url(#arrow-cyan)" />
+            <line x1="567" y1="112" x2="641" y2="112" stroke="#f0808e" stroke-width="2" marker-end="url(#arrow-scarlet)" />
+            <line x1="641" y1="196" x2="567" y2="196" stroke="#64e38c" stroke-width="2" marker-end="url(#arrow-green)" />
+            <line x1="310" y1="196" x2="236" y2="196" stroke="#64e38c" stroke-width="2" marker-end="url(#arrow-green)" />
+          </svg>
+          <figcaption class="sec-diagram-caption">
+            Diagrama propio (conceptual y anonimizado): flujo de autenticación desafío-respuesta HMAC-SHA256, validación anti-replay y filtrado temprano de tráfico automatizado.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 04 Validación -->
+      <section class="sec-card" aria-labelledby="sec-validacion">
+        <div class="sec-card-header">
+          <span class="sec-step">04</span>
+          <h2 id="sec-validacion">Validación: pruebas de latencia y carga</h2>
+        </div>
+        <p>
+          Cada cambio funcional y de seguridad se comprobó mediante pruebas de latencia en producción y pruebas de carga
+          y concurrencia en desarrollo para asegurar estabilidad en la transmisión en tiempo real:
+        </p>
+        <div class="sec-two-col">
+          <article class="sec-subbox">
+            <h3><i class="bi bi-broadcast" aria-hidden="true"></i> Latencia en producción</h3>
+            <p>Validé pruebas de latencia con <strong>10 clientes</strong> en entorno de producción para medir tiempos de respuesta reales del servicio.</p>
+          </article>
+          <article class="sec-subbox">
+            <h3><i class="bi bi-layers" aria-hidden="true"></i> Carga y concurrencia en desarrollo</h3>
+            <p>Validé pruebas de carga con <strong>20 clientes simultáneos</strong> en desarrollo con transmisión en tiempo real sin errores ni pérdida de datos:</p>
+            <ul>
+              <li>Excepciones SQLite reducidas de <strong>1.048 a 0</strong>.</li>
+              <li>Descargas completas mejoradas de <strong>0/60 a 60/60</strong>.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Diagrama propio 2: Resultados medidos antes y después -->
+        <figure class="sec-diagram-wrap">
+          <svg viewBox="0 0 880 215" role="img" aria-label="Gráfico comparativo de pruebas de carga con 20 clientes simultáneos en desarrollo: excepciones SQLite de 1048 a 0 y descargas completas de 0 de 60 a 60 de 60">
+            <!-- Left chart: SQLite exceptions -->
+            <rect x="20" y="18" width="405" height="178" rx="10" fill="#181c23" stroke="rgba(255,255,255,0.14)" />
+            <text x="42" y="48" fill="#f3f5f8" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">Excepciones SQLite (20 clientes simultáneos)</text>
+            <text x="42" y="67" fill="#95a0b2" font-family="Inter, sans-serif" font-size="11">Entorno de desarrollo · Menor es mejor</text>
+
+            <text x="42" y="106" fill="#c2cad6" font-family="Inter, sans-serif" font-size="12">Antes</text>
+            <rect x="108" y="91" width="248" height="22" rx="4" fill="#d94757" />
+            <text x="366" y="106" fill="#f0808e" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">1.048</text>
+
+            <text x="42" y="152" fill="#c2cad6" font-family="Inter, sans-serif" font-size="12">Después</text>
+            <rect x="108" y="137" width="8" height="22" rx="4" fill="#64e38c" />
+            <text x="128" y="152" fill="#64e38c" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">0 excepciones</text>
+
+            <!-- Right chart: Complete downloads -->
+            <rect x="455" y="18" width="405" height="178" rx="10" fill="#181c23" stroke="rgba(255,255,255,0.14)" />
+            <text x="477" y="48" fill="#f3f5f8" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">Descargas completas bajo concurrencia</text>
+            <text x="477" y="67" fill="#95a0b2" font-family="Inter, sans-serif" font-size="11">Entorno de desarrollo · Transmisión sin pérdida de datos</text>
+
+            <text x="477" y="106" fill="#c2cad6" font-family="Inter, sans-serif" font-size="12">Antes</text>
+            <rect x="543" y="91" width="8" height="22" rx="4" fill="#d94757" />
+            <text x="563" y="106" fill="#f0808e" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">0 / 60</text>
+
+            <text x="477" y="152" fill="#c2cad6" font-family="Inter, sans-serif" font-size="12">Después</text>
+            <rect x="543" y="137" width="248" height="22" rx="4" fill="#64e38c" />
+            <text x="800" y="152" fill="#64e38c" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">60 / 60</text>
+          </svg>
+          <figcaption class="sec-diagram-caption">
+            Resultados medidos en pruebas de carga en desarrollo con 20 clientes simultáneos transmitiendo en tiempo real.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 05 Estado -->
+      <section class="sec-card" aria-labelledby="sec-estado">
+        <div class="sec-card-header">
+          <span class="sec-step">05</span>
+          <h2 id="sec-estado">Estado: validado en desarrollo vs despliegue pendiente</h2>
+        </div>
+        <p>
+          Para mantener total transparencia técnica, se diferencia explícitamente lo ejecutado en producción de lo validado
+          en desarrollo con despliegue pendiente:
+        </p>
+        <div class="sec-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Componente / actividad</th>
+                <th>Entorno</th>
+                <th>Estado actual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in status_items %}
+              <tr>
+                <td>{{ row.item }}</td>
+                <td>{{ row.env }}</td>
+                <td>
+                  {% if row.is_prod %}
+                  <span class="sec-tag-prod">{{ row.state }}</span>
+                  {% else %}
+                  <span class="sec-tag-pending">{{ row.state }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 06 Cómo trabajé -->
+      <section class="sec-card" aria-labelledby="sec-como-trabaje">
+        <div class="sec-card-header">
+          <span class="sec-step">06</span>
+          <h2 id="sec-como-trabaje">Cómo trabajé</h2>
+        </div>
+        <div class="sec-ai-box">
+          <p>
+            Mi trabajo siguió un ciclo iterativo orientado a evidencia real: <strong>definí qué amenazas atender</strong> según el entorno,
+            <strong>analicé los logs reales de producción</strong>, <strong>decidí las defensas</strong> a implementar y
+            <strong>validé cada cambio con pruebas</strong> funcionales, de latencia y de carga.
+          </p>
+          <p>
+            Todo el proceso quedó respaldado mediante <strong>manuales de usuario</strong> y una <strong>bitácora técnica diaria</strong>
+            para conservar trazabilidad de requisitos, decisiones y resultados de validación.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="sec-footer">
+      <span>Sebastián Espíndola · Ingeniero en Informática (INACAP La Serena) · Vicuña, Coquimbo</span>
+      <div class="sec-nav-links">
+        <a class="sec-btn" href="{% url 'index' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al portafolio</a>
+        <a class="sec-btn" href="{% url 'controlbins_study' %}"><i class="bi bi-box-seam" aria-hidden="true"></i> ControlBins</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
+

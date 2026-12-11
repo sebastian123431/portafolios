@@ -25,6 +25,7 @@ urlpatterns = [
     path('favicon.ico', RedirectView.as_view(url='/static/portafoliosapp/images/favicon.ico', permanent=True)),
     path("proyectos/contratos-agiles/", include("proyectos.contratos_agiles.urls")),
     path("proyectos/controlbins/", app_views.controlbins_study, name="controlbins_study"),
+    path("proyectos/seguridad-aplicaciones/", app_views.seguridad_aplicaciones_study, name="seguridad_aplicaciones_study"),
     path('admin/', admin.site.urls),
     path('', app_views.index, name='index'),
     path('bibliografia/', app_views.bibliografia, name='bibliografia'),

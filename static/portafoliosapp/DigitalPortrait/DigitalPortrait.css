@@ -1404,3 +1404,29 @@ html,body{min-height:100%;overflow-x:hidden;overflow-y:auto;}
   .bio-summary{display:grid;grid-column:1/-1;}
   .bio-lead,.tech-tags{display:flex;}
 }
+
+/* Experience timeline & per-course certificates (Phase 2) */
+.bio-section{grid-column:1/-1;margin-top:1.5rem;padding-top:1.6rem;border-top:1px solid #ffffff20;}
+.bio-section h2{margin:0 0 .75rem;font:700 1.3rem/1.25 "Space Grotesk",Inter,sans-serif;color:#eef0f4;letter-spacing:-.02em;}
+.bio-section-lead{margin:0 0 1.1rem;color:#c3c9d2;font-size:.9rem;line-height:1.55;}
+.bio-timeline{display:grid;gap:1.1rem;}
+.bio-timeline-card{border:1px solid #ffffff1f;border-left:3px solid #f0808e;border-radius:.65rem;background:linear-gradient(155deg,#1d2129,#15181e);padding:1.25rem 1.35rem;}
+.bio-timeline-dates{display:inline-block;margin-bottom:.35rem;color:#f58c98;font:700 .74rem/1.3 "Space Grotesk",Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.bio-timeline-head h3{margin:0;color:#f4f6f9;font:700 1.15rem/1.25 "Space Grotesk",Inter,sans-serif;}
+.bio-timeline-company{margin:.25rem 0 0;color:#b8c0cc;font-size:.86rem;font-weight:600;}
+.bio-timeline-summary{margin:.8rem 0 1rem;color:#d2d7e0;font-size:.9rem;line-height:1.6;}
+.bio-timeline-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;}
+.bio-timeline-group{border-top:1px solid #ffffff16;padding-top:.75rem;}
+.bio-timeline-group h4{display:flex;align-items:center;gap:.45rem;margin:0 0 .55rem;color:#f2c2c7;font-size:.82rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
+.bio-timeline-group ul{margin:0;padding-left:1.1rem;display:grid;gap:.45rem;color:#cdd3dc;font-size:.86rem;line-height:1.55;}
+.bio-cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.85rem;}
+.bio-cert-card{border:1px solid #ffffff1d;border-radius:.6rem;background:#1a1e26;padding:1rem 1.05rem;display:flex;flex-direction:column;gap:.4rem;}
+.bio-cert-meta{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.74rem;}
+.bio-cert-meta span{color:#aeb7c5;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.bio-cert-meta strong{color:#f58c98;font-family:"Space Grotesk",Inter,sans-serif;}
+.bio-cert-card h3{margin:0;color:#f4f6f9;font:700 .98rem/1.3 "Space Grotesk",Inter,sans-serif;}
+.bio-cert-card p{margin:0;color:#c8cfd9;font-size:.83rem;line-height:1.5;}
+@media(max-width:560px){
+  .bio-timeline-card{padding:1rem;}
+  .bio-timeline-groups,.bio-cert-grid{grid-template-columns:1fr;}
+}

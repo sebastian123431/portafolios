@@ -5,8 +5,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Perfil profesional de {{ name }} con retrato digital interactivo.">
-  <title>Perfil profesional - {{ name }}</title>
+  <meta name="description" content="Perfil profesional de {{ name }}: Ingeniero en Informática (INACAP La Serena), desarrollo e integración de sistemas, seguridad de aplicaciones, experiencia y certificaciones.">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Perfil profesional — {{ name }}">
+  <meta property="og:description" content="Desarrollo seguro e integración de sistemas: ControlBins (100 % del control de bins), etiquetador C# WinForms + Django en tiempo real y seguridad de aplicaciones.">
+  <title>Perfil profesional — {{ name }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'portafoliosapp/images/favicon.svg' %}">
   <link rel="alternate icon" type="image/png" href="{% static 'portafoliosapp/images/favicon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'portafoliosapp/images/apple-touch-icon.png' %}">
@@ -37,7 +40,7 @@
           <p class="kicker">Perfil profesional / 2026</p>
           <h1>{{ name }}</h1>
           <p class="bio-role">{{ role }}</p>
-          <p class="bio-lead">Me gusta entender cómo trabaja cada equipo y <span>probar las soluciones con quienes las usan.</span></p>
+          <p class="bio-lead">Defino requisitos reales, analizo registros y <span>valido cada solución y defensa con pruebas.</span></p>
 
           <div class="bio-actions" aria-label="Enlaces profesionales">
             <a class="bio-action-primary" href="{{ linkedin_url }}" target="_blank" rel="noopener"><i
@@ -47,22 +50,22 @@
             <a class="bio-action-secondary" href="https://wa.me/56953804158" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
             <a class="bio-action-secondary" href="{{ email_url }}"><i class="bi bi-envelope" aria-hidden="true"></i> Correo</a>
             <a class="bio-action-secondary" href="{{ phone_url }}"><i class="bi bi-telephone" aria-hidden="true"></i> Teléfono</a>
-            <a class="bio-action-secondary bio-cv-entry" href="{{ cv_src }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver CV (PDF)</a>
           </div>
 
           <div class="bio-proof" aria-label="Resultados profesionales">
-            <div><strong>100 %</strong><span>de los bins de una operación con trazabilidad digital</span></div>
-            <div><strong>Producci&oacute;n</strong><span>ControlBins operativo</span></div>
-            <div><strong>2025</strong><span>Ingeniero en Inform&aacute;tica</span></div>
+            <div><strong>100 %</strong><span>del control de bins digitalizado con ControlBins</span></div>
+            <div><strong>2026</strong><span>Seguridad de aplicaciones y tiempo real</span></div>
+            <div><strong>Abr 2025</strong><span>Ingeniero en Informática · INACAP</span></div>
           </div>
 
-          <div class="tech-tags" aria-label="Stack t&eacute;cnico">
-            <span>Python</span>
-            <span>Django REST</span>
-            <span>Kotlin</span>
-            <span>SQL Server</span>
+          <div class="tech-tags" aria-label="Stack técnico">
+            <span>HMAC-SHA256</span>
+            <span>Anti-replay</span>
+            <span>Python / Django</span>
+            <span>DRF / Channels</span>
             <span>C# / WinForms</span>
-            <span>WebSockets</span>
+            <span>Kotlin / Room</span>
+            <span>SQL Server / SQLite</span>
           </div>
         </article>
 
@@ -82,23 +85,66 @@
             <canvas class="graph" aria-hidden="true"></canvas>
             <canvas class="analysis-canvas" aria-hidden="true"></canvas>
             <div class="portrait-guard" aria-hidden="true"></div>
-            <div class="portrait-fallback" role="status">
-              <strong>Falta el PNG del retrato</strong>
-              <span>Col&oacute;calo en static/portafoliosapp/images/portrait/yo.png</span>
-            </div>
           </div>
           <div class="progress-readout" aria-hidden="true" hidden>
             <span>Reconstrucci&oacute;n digital</span>
             <span data-progress-label>0%</span>
           </div>
         </div>
-        <div class="bio-summary" aria-label="Perfil profesional">
+        <div class="bio-summary" aria-label="Perfil profesional y cómo trabajo">
           <h2>Cómo trabajo</h2>
-          <p>Soy Ingeniero en Informática titulado en INACAP. He desarrollado aplicaciones web, móviles y de escritorio. También he trabajado en automatización, auditoría de datos, pruebas de software y continuidad operativa.</p>
-          <p>En ControlBins desarrollé la app Android con Kotlin para registrar bins sin conexión y la API en Django REST que sincroniza los datos con SQL Server. Llevé el sistema del piloto a producción junto con usuarios operativos y jefatura.</p>
-          <p>Cuando surgieron fallas de sincronización, investigué sus causas de forma autónoma y probé varias correcciones hasta resolverlas. En mis proyectos personales exploro videojuegos, visión computacional, recursos gráficos e inteligencia artificial.</p>
-          <p>Abierto a nuevos desafíos en distintas áreas de la informática. Disponibilidad para trabajo remoto e híbrido flexible, con horarios y jornadas presenciales sujetos a negociación y previo acuerdo.</p>
+          <p>Soy Ingeniero en Informática titulado en abril de 2025 en INACAP Sede La Serena, con base en Vicuña, Coquimbo. Trabajo en desarrollo e integración de sistemas web, móviles y de escritorio con foco en seguridad de aplicaciones.</p>
+          <p>En ControlBins desarrollé la app Android offline-first en Kotlin (SQLite, Room, Retrofit, WorkManager) y la API en Django REST Framework con SQL Server, logrando el 100 % del control de bins en producción junto con soporte técnico de equipos, redes e impresoras Zebra y Xerox.</p>
+          <p>En 2026 definí requisitos y validé la reconstrucción de una aplicación de escritorio (C# WinForms) para generar etiquetas integrada a un portal y API Django en tiempo real, además de analizar logs de producción y validar defensas de seguridad y pruebas de carga en desarrollo.</p>
+          <p>En cada proyecto defino qué amenazas atender, analizo los logs reales, decido las defensas y valido cada cambio con pruebas funcionales, de latencia y de carga, respaldado con manuales de usuario y bitácora técnica diaria.</p>
         </div>
+
+        <section class="bio-section" aria-label="Línea de tiempo de experiencia">
+          <h2>Línea de tiempo de experiencia</h2>
+          <div class="bio-timeline">
+            {% for job in experience_timeline %}
+            <article class="bio-timeline-card">
+              <header class="bio-timeline-head">
+                <div>
+                  <span class="bio-timeline-dates">{{ job.dates }} · {{ job.type }}</span>
+                  <h3>{{ job.title }}</h3>
+                  <p class="bio-timeline-company">{{ job.company }} — {{ job.location }}</p>
+                </div>
+              </header>
+              <p class="bio-timeline-summary">{{ job.summary }}</p>
+              <div class="bio-timeline-groups">
+                {% for sec in job.sections %}
+                <div class="bio-timeline-group">
+                  <h4><i class="bi {{ sec.icon }}" aria-hidden="true"></i> {{ sec.heading }}</h4>
+                  <ul>
+                    {% for item in sec.items %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                {% endfor %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="bio-section" aria-label="Certificados y cursos">
+          <h2>Certificados y cursos</h2>
+          <p class="bio-section-lead">Ingeniería en Informática (INACAP Sede La Serena, titulado abril 2025) más detalle por curso certificado:</p>
+          <div class="bio-cert-grid">
+            {% for cert in certificates %}
+            <article class="bio-cert-card">
+              <div class="bio-cert-meta">
+                <span>{{ cert.issuer }}</span>
+                <strong>{{ cert.hours }}</strong>
+              </div>
+              <h3>{{ cert.label }}</h3>
+              <p>{{ cert.text }}</p>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
       </div>
     </section>
 
